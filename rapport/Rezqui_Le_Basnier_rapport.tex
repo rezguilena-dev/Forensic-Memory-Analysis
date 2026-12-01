@@ -1,0 +1,126 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}       
+\usepackage[utf8]{inputenc}     
+\usepackage[english]{babel}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{listings}
+\lstset{frame=tb,
+  language=Python,
+  aboveskip=3mm,
+  belowskip=3mm,
+  showstringspaces=false,
+  columns=flexible,
+  basicstyle={\small\ttfamily},
+  numbers=none,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue},
+  commentstyle=\color{teal},
+  stringstyle=\color{orange},
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=3
+}
+
+\usepackage{geometry}
+\geometry{a4paper, portrait, margin=1in}
+\usepackage{hyperref}
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	filecolor=magenta,      
+	urlcolor=cyan,
+	pdftitle={Overleaf Example},
+	pdfpagemode=FullScreen,
+}
+\usepackage{lmodern}
+
+\begin{document}
+	\title{Projet Hacking}
+	\author{REZGUI Léna, LE BASNIER Audrey}
+	\date{octobre 2026 - décembre 2026}
+	\maketitle
+	\newpage
+	\tableofcontents
+	\newpage
+	
+	\section{Introduction}
+	Ce document a pour objectif de détailler le travail réalisé dans le cadre du projet de l'UE hacking éthique de premier semestre du master Cybersécurité. Pour ce projet nous avons pris la décision de nous intéresser à la mémoire RAM et à ce qui peut y être représenté quand on la récupère pour l'analyser. Notre projet est donc d'analyser la RAM dans le but de créer un outil qui permettrait de rassembler les traces laissées par la mise en place d'une attaque et de les rassembler à un même endroit. De plus nous avons voulu mettre en place un système de classification des traces pour les ordonner de celles nécessitant une attention immédiate à celles moins urgentes.
+
+	\section{Gestion de projet}
+	Dans un premier temps nous nous sommes intéressées sur ce qui était représenté dans la RAM et les logs d'un ordinateur. Nous avons ensuite décidé de nous concentrer uniquement sur la RAM. Plus particulièrement sur les attaques à porte dérobées.
+	
+	\subsection{Répartition des tâches}
+	Répartition des tâches? 
+	\subsubsection{Semaine 1}
+	5 octobre - 9 octobre\\
+	Cette semaine a été consacrée à la recherche d'informations sur la RAM, les logs, les possibilités d'exploitation, les traces qui sont trouvables dans ceux ci et les outils disponibles.\\
+		
+	Mail 7 oct.:
+	[Avec mon binôme, nous avons pensé réaliser un projet autour de la forensique mémoire. L'idée serait de développer un outil capable d'exploiter une image de la RAM ainsi que des logs afin de générer un compte rendu contenant les informations et comportements inhabituels qui méritent d'être examinés par un analyste. Dans un seconde temps, nous souhaiterions automatiser davantage l'analyse et utilisant du traitement de données et un modèle d'apprentissage, afin que l'outil puisse apprendre les comportements habituels et détecter automatiquement les anomalies. Nous souhaiterions avoir votre avis sur cette idée et savoir si vous pensez que le projet est réalisable à notre échelle.]\\
+	
+	Décision : Début des recherches.
+	
+	\subsubsection{Semaine 2}
+	12 octobre - 16 octobre\\
+	Familiarisation avec les outils \texttt{Volatility?, Lime/lvm}. Étude d'un dump RAM compromis (recherche des traces liées à une attaque) et compréhension des logs (réalisation de lab en rapport avec les logs).\\
+		
+	Mail 14 oct.:
+	[Nous avons récupéré un dump RAM d'un lab 13Cubed (Ubuntu, noyau 6.5.0-41). Après installation de Volatility 3, nous avons identifié la version du noyau avec banners.Banners, puis téléchargé le fichier de symboles correspondant. Les sorties des plugins Volatility 3 sont enregistrés en JSON (Ressources/JSon Files). Un script python affiche ses fichiers de façon lisibles(notamment l'arbre des processus).
+	contraintes actuelles : Le lab actuel (pur dump RAM) ne contient pas de données disque ce qui limite notre capacité à corréler avec les logs systèmes, les solutions actuelles sont : \begin{itemize}
+	\item Générer des logs synthétiques de test et rester sur du linux ; cela nous permettrait de travailler sur un environnement récent (2024) et entamer le code de l'outil.
+	\item Passer sur un autre lab Linux mais ces derniers portent sur des versions anciennes (commme Ulysses de cyberdéfense que nous avons testé et qui date de 2008).
+	\item Passer sur un lab Windows ; offre plus de sources de corrélation mais implique un changement d'environnement et d'une partie de notre méthodologie.
+	\end{itemize}
+	Nous pourrons faire le point sur ces options demain et choisir la plus appropriée.]\\
+	
+	Décision : Abandonner les logs et ce concentrer uniquement sur la recherche de traces dans un dump de RAM.
+	
+	\subsubsection{Semaine 3}
+	19 octobre - 23 octobre\\
+	Début du développement de l'outil pour trouver les traces liées ou pouvant être liées à une attaques à porte dérobée.\\
+	
+	Mail 21 oct.: [Nous avons développé un programme qui nous permet de trouver les traces de ce qui ressemble à une attaque à porte dérobée dans la RAM. Plus précisément celle qui se cachent derrière des noms similaires à ceux des commandes du terminal Linux. D'abord nous cherchons avec la distance de Levenstein l'écart entre les noms de processus et les commandes du terminal Linux. Si cet écart est d'une distance de 1 ou de 2 nous considérons cela comme à vérifier. Nous récupérons après la chaîne des processus père de celui suspecté et la recopions dans un ficher à côté. 
+	Ensuite, grâce au PID du processus suspecté nous regardons s'il a ouvert/utilisé des ports pour communiquer. Si oui, nous recopions ses instances d'utilisation dans un autre fichier, en vu d'un examen plus poussé.]\\
+	
+	Décision : Restructuration du projet.
+	
+	\subsubsection{Semaine 4}
+	26 octobre - 30 octobre\\
+	Mise en place d'une architecture plus structurée pour l'outil. Continuation du développement de l'outil. Nettoyage des fichiers JSON et de leur mise en page.\\
+	
+	Mail 29 oct.: [Nous avons eu quelques soucis avec le code. Nous avons ajouté une classe Verify qui s'occupe de lancer les différentes vérifications sur le dump RAM récupéré. La classe génère aussi une sortie sous format JSON des parties à vérifier. De plus nous avons ajouté des chemins qui s'occupe de chercher si un programme a été exécuté en root sur un chemin qui n'est pas un chemin système.]\\
+	
+	Décision : Pour décembre, ajouter une nouvelle attaque au répertoire d'analyse d'attaque possible, voire deux si le temps le permet.
+	\subsubsection{Semaine 5}
+	30 novembre - 4 décembre
+	Recherche d'une nouvelle attaque visible en RAM (buffer overflow).\\
+	
+	Mail 1 dec.: [Pour les deux semaines à venir, nous prévoyons de travailler à deux sur les points suivants :
+	\begin{itemize}
+	\item l'ajout d'une nouvelle attaque à détecter (la piste envisagée est le buffer overflow).
+	\item la mise en place d'un rendu visuel plus soigné.
+	\item la rédaction du rapport.
+	\item la préparation de la présentation.
+	\end{itemize}
+Étant donné le temps restant, nous ne comptons pas répartir les tâches semaine par semaine : nous nous efforcerons simplement d'avancer de manière rapide et efficace, en binôme.]\\
+	
+	\subsubsection{Semaine 6}
+	9 décembre - 13 décembre
+	
+	\section{Dépôt Git}
+
+	Lien dépôt git: \url{https://github.com/rezguilena-dev/Forensic-Memory-Analysis.git}.
+	
+	\section{Projet}
+	\subsection{Attaques à porte dérobée}
+	[...] qui consiste du côté de l'attaquant à mettre en place un accès sur la machine cible qui passerais inaperçu jusqu'à ce qu'il soit trop tard. 
+	\subsection{Autre attaque (buffer overflow?)}
+	
+	\subsection{Autre}
+	
+	\section{Conclusion}
+	[...] Ceci conclus notre projet de premier semestre.
+
+
+\end{document}
