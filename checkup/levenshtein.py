@@ -24,10 +24,10 @@ def levenshtein(a,b):
 #Parcourir le Json
 safeProcess=[  "systemd","systemd-journal","systemd-udevd","systemd-oomd",
     "systemd-resolve","systemd-timesyn","systemd-logind","(sd-pam)",
-    "cron","crond","sh","bash","dash","sudo","su","ssh","sshd",
+    "cron","ibus-daemon","crond","sh","bash","dash","sudo","su","ssh","sshd",
     "ssh-agent","dbus-daemon","NetworkManager","rsyslogd","snapd",
     "snap","polkitd","cupsd","gdm3","gnome-shell","gnome-session-b",
-    "firefox","sublime_text","netstat","ss","ps","top","ls",
+    "gnome-session-c","firefox","sublime_text","netstat","ss","ps","top","ls",
     "ping","curl","wget","python3","vmtoolsd","unattended-upgr",
 ]
 safePro =set(safeProcess)
@@ -49,6 +49,13 @@ def traverse(node):
         if res is not None :
             keptChildren.append(res)
     if found : # si mon noeud est suspect 
+        #1- je copie ses infos
+        findings.append({
+            "PID" : node["PID"],
+            "PPID": node["PPID"],
+            "COMM":node["COMM"],
+            "reason":"suspicious name -close to a system proc"
+        })
         return node.copy()  
     if keptChildren : #mon noeud est safe mais un de ses fils est suspect
         path = node.copy()
@@ -58,6 +65,8 @@ def traverse(node):
 
 
 def executeLevenstein():
+    global findings
+    findings=[]
     with open("ressources/out/linux.pstree.json") as file:
         data = json.load(file)
     result =[]
@@ -65,6 +74,12 @@ def executeLevenstein():
         res= traverse(node)
         if res is not None:
             result.append(res)
-    #Ecriture du résultat
-    with open("./out/pstree/suspicious_proc.json", "w") as f:
-        json.dump(result, f, indent=4)
+    #Contient l'arbre entier
+    with open("./out/pstree/suspicious_proc.json","w") as f:
+        json.dump(result,f,indent=4)
+    #Contient les infos du suspect seulement
+    with open("./out/pstree/findings.json","w") as f:
+        json.dump(findings,f,indent=4)
+
+if __name__ == "__main__":
+    executeLevenstein()

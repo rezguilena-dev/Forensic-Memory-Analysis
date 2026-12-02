@@ -18,6 +18,8 @@ def searchProgram(args):
     index=0
     while index < len(args) and os.path.basename(args[index])== "sudo":
         index += 1
+    if index >= len(args):
+        return None
     program=args[index]
     if program.startswith(("./", "/", "../")):
             return program
