@@ -1,0 +1,1508 @@
+
+[
+  {
+    "ARGS": "/sbin/init",
+    "COMM": "systemd",
+    "PID": 1,
+    "PPID": 0,
+    "__children": []
+  },
+  {
+    "ARGS": "[kthreadd]",
+    "COMM": "kthreadd",
+    "PID": 2,
+    "PPID": 0,
+    "__children": []
+  },
+  {
+    "ARGS": "[pool_workqueue_]",
+    "COMM": "pool_workqueue_",
+    "PID": 3,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-kvfre]",
+    "COMM": "kworker/R-kvfre",
+    "PID": 4,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-rcu_g]",
+    "COMM": "kworker/R-rcu_g",
+    "PID": 5,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-sync_]",
+    "COMM": "kworker/R-sync_",
+    "PID": 6,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-slub_]",
+    "COMM": "kworker/R-slub_",
+    "PID": 7,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-netns]",
+    "COMM": "kworker/R-netns",
+    "PID": 8,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/0:0H]",
+    "COMM": "kworker/0:0H",
+    "PID": 11,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u16:0]",
+    "COMM": "kworker/u16:0",
+    "PID": 12,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-mm_pe]",
+    "COMM": "kworker/R-mm_pe",
+    "PID": 13,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[rcu_tasks_kthre]",
+    "COMM": "rcu_tasks_kthre",
+    "PID": 14,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[rcu_tasks_rude_]",
+    "COMM": "rcu_tasks_rude_",
+    "PID": 15,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[rcu_tasks_trace]",
+    "COMM": "rcu_tasks_trace",
+    "PID": 16,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[ksoftirqd/0]",
+    "COMM": "ksoftirqd/0",
+    "PID": 17,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[rcu_preempt]",
+    "COMM": "rcu_preempt",
+    "PID": 18,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[rcu_exp_par_gp_]",
+    "COMM": "rcu_exp_par_gp_",
+    "PID": 19,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[rcu_exp_gp_kthr]",
+    "COMM": "rcu_exp_gp_kthr",
+    "PID": 20,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[migration/0]",
+    "COMM": "migration/0",
+    "PID": 21,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[idle_inject/0]",
+    "COMM": "idle_inject/0",
+    "PID": 22,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[cpuhp/0]",
+    "COMM": "cpuhp/0",
+    "PID": 23,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[cpuhp/1]",
+    "COMM": "cpuhp/1",
+    "PID": 24,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[idle_inject/1]",
+    "COMM": "idle_inject/1",
+    "PID": 25,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[migration/1]",
+    "COMM": "migration/1",
+    "PID": 26,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[ksoftirqd/1]",
+    "COMM": "ksoftirqd/1",
+    "PID": 27,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/1:0H]",
+    "COMM": "kworker/1:0H",
+    "PID": 29,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[cpuhp/2]",
+    "COMM": "cpuhp/2",
+    "PID": 30,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[idle_inject/2]",
+    "COMM": "idle_inject/2",
+    "PID": 31,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[migration/2]",
+    "COMM": "migration/2",
+    "PID": 32,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[ksoftirqd/2]",
+    "COMM": "ksoftirqd/2",
+    "PID": 33,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[cpuhp/3]",
+    "COMM": "cpuhp/3",
+    "PID": 36,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[idle_inject/3]",
+    "COMM": "idle_inject/3",
+    "PID": 37,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[migration/3]",
+    "COMM": "migration/3",
+    "PID": 38,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[ksoftirqd/3]",
+    "COMM": "ksoftirqd/3",
+    "PID": 39,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/3:0H]",
+    "COMM": "kworker/3:0H",
+    "PID": 41,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u18:0]",
+    "COMM": "kworker/u18:0",
+    "PID": 43,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u20:0]",
+    "COMM": "kworker/u20:0",
+    "PID": 45,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u20:1]",
+    "COMM": "kworker/u20:1",
+    "PID": 47,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kdevtmpfs]",
+    "COMM": "kdevtmpfs",
+    "PID": 48,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-inet_]",
+    "COMM": "kworker/R-inet_",
+    "PID": 49,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kauditd]",
+    "COMM": "kauditd",
+    "PID": 50,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[khungtaskd]",
+    "COMM": "khungtaskd",
+    "PID": 51,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[oom_reaper]",
+    "COMM": "oom_reaper",
+    "PID": 52,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u17:1]",
+    "COMM": "kworker/u17:1",
+    "PID": 53,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-write]",
+    "COMM": "kworker/R-write",
+    "PID": 54,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u17:2]",
+    "COMM": "kworker/u17:2",
+    "PID": 55,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kcompactd0]",
+    "COMM": "kcompactd0",
+    "PID": 56,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[ksmd]",
+    "COMM": "ksmd",
+    "PID": 57,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[khugepaged]",
+    "COMM": "khugepaged",
+    "PID": 58,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-kinte]",
+    "COMM": "kworker/R-kinte",
+    "PID": 59,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-kbloc]",
+    "COMM": "kworker/R-kbloc",
+    "PID": 60,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-blkcg]",
+    "COMM": "kworker/R-blkcg",
+    "PID": 61,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[irq/9-acpi]",
+    "COMM": "irq/9-acpi",
+    "PID": 62,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-tpm_d]",
+    "COMM": "kworker/R-tpm_d",
+    "PID": 63,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-edac-]",
+    "COMM": "kworker/R-edac-",
+    "PID": 64,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-devfr]",
+    "COMM": "kworker/R-devfr",
+    "PID": 65,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-quota]",
+    "COMM": "kworker/R-quota",
+    "PID": 66,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kswapd0]",
+    "COMM": "kswapd0",
+    "PID": 70,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u19:2]",
+    "COMM": "kworker/u19:2",
+    "PID": 76,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-kthro]",
+    "COMM": "kworker/R-kthro",
+    "PID": 80,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-acpi_]",
+    "COMM": "kworker/R-acpi_",
+    "PID": 84,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/2:2]",
+    "COMM": "kworker/2:2",
+    "PID": 85,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-mld]",
+    "COMM": "kworker/R-mld",
+    "PID": 86,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-ipv6_]",
+    "COMM": "kworker/R-ipv6_",
+    "PID": 87,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u16:1]",
+    "COMM": "kworker/u16:1",
+    "PID": 88,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-kstrp]",
+    "COMM": "kworker/R-kstrp",
+    "PID": 93,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u21:0]",
+    "COMM": "kworker/u21:0",
+    "PID": 95,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u22:0]",
+    "COMM": "kworker/u22:0",
+    "PID": 96,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u23:0]",
+    "COMM": "kworker/u23:0",
+    "PID": 97,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u24:0]",
+    "COMM": "kworker/u24:0",
+    "PID": 98,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u25:0]",
+    "COMM": "kworker/u25:0",
+    "PID": 99,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u18:1]",
+    "COMM": "kworker/u18:1",
+    "PID": 123,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u18:2]",
+    "COMM": "kworker/u18:2",
+    "PID": 126,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u20:2]",
+    "COMM": "kworker/u20:2",
+    "PID": 151,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/0:1H]",
+    "COMM": "kworker/0:1H",
+    "PID": 168,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/2:1H]",
+    "COMM": "kworker/2:1H",
+    "PID": 211,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-ata_s]",
+    "COMM": "kworker/R-ata_s",
+    "PID": 225,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[scsi_eh_0]",
+    "COMM": "scsi_eh_0",
+    "PID": 226,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-scsi_]",
+    "COMM": "kworker/R-scsi_",
+    "PID": 227,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[scsi_eh_1]",
+    "COMM": "scsi_eh_1",
+    "PID": 228,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[scsi_eh_2]",
+    "COMM": "scsi_eh_2",
+    "PID": 229,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-scsi_]",
+    "COMM": "kworker/R-scsi_",
+    "PID": 230,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-scsi_]",
+    "COMM": "kworker/R-scsi_",
+    "PID": 231,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[irq/18-vmwgfx]",
+    "COMM": "irq/18-vmwgfx",
+    "PID": 235,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-ttm]",
+    "COMM": "kworker/R-ttm",
+    "PID": 236,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/0:3]",
+    "COMM": "kworker/0:3",
+    "PID": 237,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/3:2H]",
+    "COMM": "kworker/3:2H",
+    "PID": 239,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/1:2]",
+    "COMM": "kworker/1:2",
+    "PID": 241,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[jbd2/sda1-8]",
+    "COMM": "jbd2/sda1-8",
+    "PID": 280,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-ext4-]",
+    "COMM": "kworker/R-ext4-",
+    "PID": 281,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/3:3]",
+    "COMM": "kworker/3:3",
+    "PID": 297,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/3:4]",
+    "COMM": "kworker/3:4",
+    "PID": 298,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/lib/systemd/systemd-journald",
+    "COMM": "systemd-journal",
+    "PID": 327,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/lib/systemd/systemd-timesyncd",
+    "COMM": "systemd-timesyn",
+    "PID": 378,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/lib/systemd/systemd-udevd",
+    "COMM": "systemd-udevd",
+    "PID": 383,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "[psimon]",
+    "COMM": "psimon",
+    "PID": 389,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/R-crypt]",
+    "COMM": "kworker/R-crypt",
+    "PID": 493,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u19:3]",
+    "COMM": "kworker/u19:3",
+    "PID": 536,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/accounts-daemon",
+    "COMM": "accounts-daemon",
+    "PID": 701,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "avahi-daemon: running [deb",
+    "COMM": "avahi-daemon",
+    "PID": 705,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/sbin/cron -f",
+    "COMM": "cron",
+    "PID": 708,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only",
+    "COMM": "dbus-daemon",
+    "PID": 709,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/low-memory-monitor",
+    "COMM": "low-memory-moni",
+    "PID": 718,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/lib/polkit-1/polkitd --no-debug --log-level=notice",
+    "COMM": "polkitd",
+    "PID": 723,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/switcheroo-control",
+    "COMM": "switcheroo-cont",
+    "PID": 725,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/lib/systemd/systemd-logind",
+    "COMM": "systemd-logind",
+    "PID": 730,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/udisks2/udisksd",
+    "COMM": "udisksd",
+    "PID": 731,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "avahi-daemon: chroot helpe",
+    "COMM": "avahi-daemon",
+    "PID": 742,
+    "PPID": 705,
+    "__children": []
+  },
+  {
+    "ARGS": "[psimon]",
+    "COMM": "psimon",
+    "PID": 790,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/sbin/NetworkManager --no-daemon",
+    "COMM": "NetworkManager",
+    "PID": 791,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/sbin/wpa_supplicant -u -s -O DIR=/run/wpa_supplicant GROUP=netdev",
+    "COMM": "wpa_supplicant",
+    "PID": 792,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/sbin/ModemManager",
+    "COMM": "ModemManager",
+    "PID": 812,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/sbin/gdm3",
+    "COMM": "gdm3",
+    "PID": 850,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "[psimon]",
+    "COMM": "psimon",
+    "PID": 871,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/rtkit-daemon",
+    "COMM": "rtkit-daemon",
+    "PID": 905,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/colord",
+    "COMM": "colord",
+    "PID": 986,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/upowerd",
+    "COMM": "upowerd",
+    "PID": 1028,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/1:2H]",
+    "COMM": "kworker/1:2H",
+    "PID": 1163,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/power-profiles-daemon",
+    "COMM": "power-profiles-",
+    "PID": 1318,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "gdm-session-worker [pam/gdm-password]",
+    "COMM": "gdm-session-wor",
+    "PID": 1405,
+    "PPID": 850,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/lib/systemd/systemd --user",
+    "COMM": "systemd",
+    "PID": 1415,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "(sd-pam)",
+    "COMM": "(sd-pam)",
+    "PID": 1417,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only",
+    "COMM": "dbus-daemon",
+    "PID": 1437,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/pipewire",
+    "COMM": "pipewire",
+    "PID": 1438,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/pipewire -c filter-chain.conf",
+    "COMM": "pipewire",
+    "PID": 1439,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/wireplumber",
+    "COMM": "wireplumber",
+    "PID": 1441,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/pipewire-pulse",
+    "COMM": "pipewire-pulse",
+    "PID": 1442,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/gnome-keyring-daemon --foreground --components=pkcs11,secrets --control-directory=/run/user/1000/keyring",
+    "COMM": "gnome-keyring-d",
+    "PID": 1443,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/mpris-proxy",
+    "COMM": "mpris-proxy",
+    "PID": 1452,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gdm-wayland-session /usr/bin/gnome-session",
+    "COMM": "gdm-wayland-ses",
+    "PID": 1468,
+    "PPID": 1405,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gnome-session-binary",
+    "COMM": "gnome-session-b",
+    "PID": 1477,
+    "PPID": 1468,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gcr-ssh-agent --base-dir /run/user/1000/gcr",
+    "COMM": "gcr-ssh-agent",
+    "PID": 1528,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gnome-session-ctl --monitor",
+    "COMM": "gnome-session-c",
+    "PID": 1529,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/ssh-agent -D",
+    "COMM": "ssh-agent",
+    "PID": 1530,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gvfsd",
+    "COMM": "gvfsd",
+    "PID": 1542,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gvfsd-fuse /run/user/1000/gvfs -f",
+    "COMM": "gvfsd-fuse",
+    "PID": 1548,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gnome-session-binary --systemd-service --session=gnome",
+    "COMM": "gnome-session-b",
+    "PID": 1553,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/at-spi-bus-launcher --launch-immediately",
+    "COMM": "at-spi-bus-laun",
+    "PID": 1585,
+    "PPID": 1553,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/dbus-daemon --config-file=/usr/share/defaults/at-spi2/accessibility.conf --nofork --print-address 11 --address=unix:path=/run/user/1000/at-spi/bus",
+    "COMM": "dbus-daemon",
+    "PID": 1596,
+    "PPID": 1585,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/gnome-shell",
+    "COMM": "gnome-shell",
+    "PID": 1597,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/at-spi2-registryd --use-gnome-session",
+    "COMM": "at-spi2-registr",
+    "PID": 1623,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/xdg-permission-store",
+    "COMM": "xdg-permission-",
+    "PID": 1633,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gnome-shell-calendar-server",
+    "COMM": "gnome-shell-cal",
+    "PID": 1635,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/evolution-source-registry",
+    "COMM": "evolution-sourc",
+    "PID": 1654,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/gjs -m /usr/share/gnome-shell/org.gnome.Shell.Notifications",
+    "COMM": "gjs",
+    "PID": 1656,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/ibus-daemon --panel disable",
+    "COMM": "ibus-daemon",
+    "PID": 1662,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-a11y-settings",
+    "COMM": "gsd-a11y-settin",
+    "PID": 1663,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-color",
+    "COMM": "gsd-color",
+    "PID": 1664,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-datetime",
+    "COMM": "gsd-datetime",
+    "PID": 1667,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-housekeeping",
+    "COMM": "gsd-housekeepin",
+    "PID": 1673,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-keyboard",
+    "COMM": "gsd-keyboard",
+    "PID": 1677,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-media-keys",
+    "COMM": "gsd-media-keys",
+    "PID": 1681,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-power",
+    "COMM": "gsd-power",
+    "PID": 1682,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-print-notifications",
+    "COMM": "gsd-print-notif",
+    "PID": 1684,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-rfkill",
+    "COMM": "gsd-rfkill",
+    "PID": 1689,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-screensaver-proxy",
+    "COMM": "gsd-screensaver",
+    "PID": 1693,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-sharing",
+    "COMM": "gsd-sharing",
+    "PID": 1699,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-smartcard",
+    "COMM": "gsd-smartcard",
+    "PID": 1704,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-sound",
+    "COMM": "gsd-sound",
+    "PID": 1705,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-usb-protection",
+    "COMM": "gsd-usb-protect",
+    "PID": 1711,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-wacom",
+    "COMM": "gsd-wacom",
+    "PID": 1715,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-disk-utility-notify",
+    "COMM": "gsd-disk-utilit",
+    "PID": 1716,
+    "PPID": 1553,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/evolution-data-server/evolution-alarm-notify",
+    "COMM": "evolution-alarm",
+    "PID": 1727,
+    "PPID": 1553,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/gnome-software --gapplication-service",
+    "COMM": "gnome-software",
+    "PID": 1734,
+    "PPID": 1553,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/Xwayland :0 -rootless -noreset -accessx -core -auth /run/user/1000/.mutter-Xwaylandauth.JUGXZ3 -listenfd 4 -listenfd 5 -displayfd 6 -initfd 7 -byteswappedclients",
+    "COMM": "Xwayland",
+    "PID": 1793,
+    "PPID": 1597,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/gjs -m /usr/share/gnome-shell/org.gnome.ScreenSaver",
+    "COMM": "gjs",
+    "PID": 1829,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/ibus-dconf",
+    "COMM": "ibus-dconf",
+    "PID": 1833,
+    "PPID": 1662,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/ibus-extension-gtk3",
+    "COMM": "ibus-extension-",
+    "PID": 1841,
+    "PPID": 1662,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gvfs-udisks2-volume-monitor",
+    "COMM": "gvfs-udisks2-vo",
+    "PID": 1842,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/ibus-portal",
+    "COMM": "ibus-portal",
+    "PID": 1848,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-printer",
+    "COMM": "gsd-printer",
+    "PID": 1870,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gvfs-afc-volume-monitor",
+    "COMM": "gvfs-afc-volume",
+    "PID": 1893,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/goa-daemon",
+    "COMM": "goa-daemon",
+    "PID": 1896,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/goa-identity-service",
+    "COMM": "goa-identity-se",
+    "PID": 1907,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gvfs-mtp-volume-monitor",
+    "COMM": "gvfs-mtp-volume",
+    "PID": 1914,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/evolution-calendar-factory",
+    "COMM": "evolution-calen",
+    "PID": 1918,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gvfs-goa-volume-monitor",
+    "COMM": "gvfs-goa-volume",
+    "PID": 1923,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gvfs-gphoto2-volume-monitor",
+    "COMM": "gvfs-gphoto2-vo",
+    "PID": 1931,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/evolution-addressbook-factory",
+    "COMM": "evolution-addre",
+    "PID": 1950,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/ibus-engine-simple",
+    "COMM": "ibus-engine-sim",
+    "PID": 1957,
+    "PPID": 1662,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gsd-xsettings",
+    "COMM": "gsd-xsettings",
+    "PID": 1996,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/xdg-desktop-portal",
+    "COMM": "xdg-desktop-por",
+    "PID": 2001,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/xdg-document-portal",
+    "COMM": "xdg-document-po",
+    "PID": 2006,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "fusermount3 -o rw,nosuid,nodev,fsname=portal,auto_unmount,subtype=portal -- /run/user/1000/doc",
+    "COMM": "fusermount3",
+    "PID": 2013,
+    "PPID": 2006,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/localsearch-3",
+    "COMM": "localsearch-3",
+    "PID": 2028,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/xdg-desktop-portal-gnome",
+    "COMM": "xdg-desktop-por",
+    "PID": 2029,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/mutter-x11-frames",
+    "COMM": "mutter-x11-fram",
+    "PID": 2041,
+    "PPID": 1597,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/ibus-x11",
+    "COMM": "ibus-x11",
+    "PID": 2077,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/xdg-desktop-portal-gtk",
+    "COMM": "xdg-desktop-por",
+    "PID": 2128,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/fwupd/fwupd",
+    "COMM": "fwupd",
+    "PID": 2146,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/bin/gnome-calendar --gapplication-service",
+    "COMM": "gnome-calendar",
+    "PID": 2176,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gvfsd-trash --spawner :1.17 /org/gtk/gvfs/exec_spaw/0",
+    "COMM": "gvfsd-trash",
+    "PID": 2223,
+    "PPID": 1542,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/dconf-service",
+    "COMM": "dconf-service",
+    "PID": 2278,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gnome-terminal-server",
+    "COMM": "gnome-terminal-",
+    "PID": 2345,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "bash",
+    "COMM": "bash",
+    "PID": 2403,
+    "PPID": 2345,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/2:2H]",
+    "COMM": "kworker/2:2H",
+    "PID": 2512,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/libexec/gvfsd-metadata",
+    "COMM": "gvfsd-metadata",
+    "PID": 2529,
+    "PPID": 1415,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u24:1]",
+    "COMM": "kworker/u24:1",
+    "PID": 2560,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/0:0]",
+    "COMM": "kworker/0:0",
+    "PID": 2600,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u19:0]",
+    "COMM": "kworker/u19:0",
+    "PID": 2602,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "bash",
+    "COMM": "bash",
+    "PID": 2629,
+    "PPID": 2345,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u17:0]",
+    "COMM": "kworker/u17:0",
+    "PID": 2633,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u19:4]",
+    "COMM": "kworker/u19:4",
+    "PID": 2668,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/sbin/cupsd -l",
+    "COMM": "cupsd",
+    "PID": 2684,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "/usr/sbin/cups-browsed",
+    "COMM": "cups-browsed",
+    "PID": 2685,
+    "PPID": 1,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/1:0]",
+    "COMM": "kworker/1:0",
+    "PID": 2736,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/2:0]",
+    "COMM": "kworker/2:0",
+    "PID": 2737,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u23:1]",
+    "COMM": "kworker/u23:1",
+    "PID": 2755,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u25:1]",
+    "COMM": "kworker/u25:1",
+    "PID": 2756,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/2:1]",
+    "COMM": "kworker/2:1",
+    "PID": 2758,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "./buffer_overflow AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "COMM": "buffer_overflow",
+    "PID": 2810,
+    "PPID": 2629,
+    "__children": []
+  },
+  {
+    "ARGS": "[kworker/u17:3]",
+    "COMM": "kworker/u17:3",
+    "PID": 2824,
+    "PPID": 2,
+    "__children": []
+  },
+  {
+    "ARGS": "sudo /sbin/insmod ./lime-6.12.118+deb13-amd64.ko path=tcp:4444 format=lime",
+    "COMM": "sudo",
+    "PID": 2831,
+    "PPID": 2403,
+    "__children": []
+  },
+  {
+    "ARGS": "sudo /sbin/insmod ./lime-6.12.118+deb13-amd64.ko path=tcp:4444 format=lime",
+    "COMM": "sudo",
+    "PID": 2833,
+    "PPID": 2831,
+    "__children": []
+  },
+  {
+    "ARGS": "/sbin/insmod ./lime-6.12.118+deb13-amd64.ko path=tcp:4444 format=lime",
+    "COMM": "insmod",
+    "PID": 2834,
+    "PPID": 2833,
+    "__children": []
+  }
+]
