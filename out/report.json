@@ -3,6 +3,7 @@
         "pids": [
             6422
         ],
+        "process": "nettstat",
         "score": 55,
         "reasons": [
             "similar name to a known process,distance of 1",
@@ -14,6 +15,7 @@
             4908,
             4909
         ],
+        "process": "sudo ./youtube_downloader.elf",
         "score": 20,
         "reasons": [
             "sudo execution in a relative path,Bash history needs to be checked"

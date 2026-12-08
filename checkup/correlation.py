@@ -93,12 +93,19 @@ def create_report(events):
         score,reasons=count_weights(info)
         lines.append({
             "pids":info["pids"],
+            "process": get_process(info),
             "score": score,
             "reasons": reasons,
 
         })
     return lines
- 
+
+def get_process(info):
+    if info["Levenshtein"]:
+        return info["Levenshtein"][0]["COMM"]
+    if info["CheckPath"]:
+        return info["CheckPath"][0]["ARGS"]
+    return None
 
 def report():
     lines = create_report(group_results(combine_results(*load_data())))
