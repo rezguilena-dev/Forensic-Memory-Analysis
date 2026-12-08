@@ -37,7 +37,7 @@ def getPortL(PIDs: list):
                     proc["Destination Addr"],
                     proc["Destination Port"],
                     proc["Type"])
-                if k not in seen:
+              if k not in seen:
                     seen.add(k)
                     l.append({
                         "PID": proc["PID"],
@@ -51,22 +51,10 @@ def getPortL(PIDs: list):
                         "Type": proc["Type"] })
         rem[PID] = l
         
-def writeFile(PID:int):
-  #Ecrit le contenu de rem[PID] dans un fichier process{numProcess}.json
-  try:
-     f = open(f"out/ports/process{PID}.json", "x")
-  except:
-    #overwriting
-    with open(f"out/ports/process{PID}.json", "w") as f:
-      json.dump(rem[PID],f,ensure_ascii=False, indent=2)
-  else :
-    #adding
-    with open(f"out/ports/process{PID}.json", "a") as f:
-      json.dump(rem[PID],f,ensure_ascii=False, indent=2)
-      
+
 def writeAll():
-  for r in rem :
-    writeFile(r)
+  with open(f"out/ports/process_Info.json","w") as f :
+    json.dump(rem,f,ensure_ascii=False,indent=2)
 
 
 def getPortFromJSON(filepath:str)->int:

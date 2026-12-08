@@ -10,18 +10,24 @@ systemPath = [
 ]
 
 
+arguments={"-u","-r","-E"}
 def searchProgram(args):
     #Formats à étudier : 
     #sudo ./programme
     #sudo /absolu
-    #sudo options programme #A FAIRE ULTERIEUREMENT POUR DAUTRES DUMP 
+    #sudo options programme 
     index=0
     while index < len(args) and os.path.basename(args[index])== "sudo":
         index += 1
+    while index < len(args) and args[index].startswith("-"):
+        if args[index] in arguments : 
+            index+=2 #argument et valeur
+        else : 
+            index+=1
     if index >= len(args):
         return None
     program=args[index]
-    if program.startswith(("./", "/", "../")):
+    if program.startswith(("./","/","../")):
             return program
     return None
 
@@ -48,7 +54,6 @@ def analyzePsaux(data):
         line = proc.get("ARGS", "")
         if not line:
             continue
-
         args = shlex.split(line)
         #skip les threads
         if not args or args[0].startswith("["):
@@ -56,7 +61,6 @@ def analyzePsaux(data):
         #commandes sans arguments
         if len(args) == 1 : 
             continue 
-        
         program = searchProgram(args)
         if program is None : 
             continue
@@ -73,18 +77,19 @@ def analyzePsaux(data):
                         "PPID": proc.get("PPID"),
                         "ARGS": line,
                         "programme": program,
-                        "raison": "Executable hors des chemins systeme"
+                        "type": "absolute_outside_system",
+                        "reason": "Executable outside system paths"
                     })
 
             # Cas 2 : chemin relatif explicite
-            #verifier le bash ensuite
             else :
                 result.append({
                     "PID": pid,
                     "PPID": proc.get("PPID"),
                     "ARGS": line,
                     "programme": program,
-                    "raison": "Chemin relatif a verifier dans l'historique Bash"
+                    "type" :"relative",
+                    "reason": "Relative path requiring verification in Bash history"
                 })
     stats["suspected"]=len(result)                   
     return result,stats
@@ -97,4 +102,4 @@ if __name__ == "__main__":
     print(f"Programs analyzed: {stats['analyzed']}")
     print(f"Suspicious programs found: {stats['suspected']}")
     with open("./out/psaux/suspicious_path.json", "w") as f:
-        json.dump(result, f, indent=4)
+        json.dump(result,f,indent=4)

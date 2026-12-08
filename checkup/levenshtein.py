@@ -22,13 +22,12 @@ def levenshtein(a,b):
     return mat[n][m]
 
 #Parcourir le Json
-safeProcess=[  "systemd","systemd-journal","systemd-udevd","systemd-oomd",
-    "systemd-resolve","systemd-timesyn","systemd-logind","(sd-pam)",
+safeProcess=[  "systemd","systemd-journal",
     "cron","ibus-daemon","crond","sh","bash","dash","sudo","su","ssh","sshd",
     "ssh-agent","dbus-daemon","NetworkManager","rsyslogd","snapd",
     "snap","polkitd","cupsd","gdm3","gnome-shell","gnome-session-b",
-    "gnome-session-c","firefox","sublime_text","netstat","ss","ps","top","ls",
-    "ping","curl","wget","python3","vmtoolsd","unattended-upgr",
+    "gnome-session-c","firefox","netstat","ss","ps","top","ls",
+    "ping","curl","wget","python3","vmtoolsd",
 ]
 safePro =set(safeProcess)
 def traverse(node):
@@ -54,6 +53,7 @@ def traverse(node):
             "PID" : node["PID"],
             "PPID": node["PPID"],
             "COMM":node["COMM"],
+            "distance":distance,
             "reason":"suspicious name -close to a system proc"
         })
         return node.copy()  
@@ -63,7 +63,8 @@ def traverse(node):
         return path
     return None #aucun noeud suspect
 
-
+#cette fonction appelle traverse sur les sommets de l'arbre pstree 
+# findings nous sert à garder que les informations du processus suspect
 def executeLevenstein():
     global findings
     findings=[]
