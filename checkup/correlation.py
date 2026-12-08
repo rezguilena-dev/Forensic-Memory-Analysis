@@ -1,4 +1,45 @@
 import json 
+
+weights={
+    "leven_01":40,
+    "leven_02":25,
+    "absolute_path":35,
+    "relative_path":20,
+    "port_listening":15,
+    "multi_report":15,
+}
+
+def count_weights(info):
+    score =0
+    reasons=[]
+    for e in info["Levenshtein"]:
+        if e["distance"]==1 :
+            score += weights["leven_01"]
+            reasons.append(f"similar name to a known process,distance of 1")
+
+        else :
+            score += weights["leven_02"]
+            reasons.append(f"similar name to a known process,distance of 2")
+
+    for e in info["CheckPath"]:
+        if e["type"] == "relative" :
+            score += weights["relative_path"]
+            reasons.append("sudo execution in a relative path,Bash history needs to be checked")
+        else:
+            score += weights["absolute_path"]
+            reasons.append("sudo execution in a non system path")
+    if info["Levenshtein"] and info["CheckPath"]:
+        score += weights["multi_report"]
+        reasons.append("Detected by multiple checks")
+    
+    for element in info["vPort"]:
+        if element["Source Addr"] in ('0.0.0.0',"::"):
+            score += weights["port_listening"]
+            reasons.append(f"Listening on{element['Proto']} port {element['Source Port']}")
+            break
+    return score,reasons
+
+
 def load_data():
     with open("./out/pstree/findings.json","r") as f:
         lev_res = json.load(f)
@@ -44,6 +85,25 @@ def group_results(result):
         if ppid in result:
             event[ppid]["pids"].append(pid)
     return event
+
+#elle prend en entrée les events
+def create_report(events):
+    lines=[]
+    for key,info in events.items():
+        score,reasons=count_weights(info)
+        lines.append({
+            "pids":info["pids"],
+            "score": score,
+            "reasons": reasons,
+
+        })
+    return lines
+ 
+
+def report():
+    lines = create_report(group_results(combine_results(*load_data())))
+    with open("out/report.json","w",encoding="utf-8") as f:
+        json.dump(lines,f,indent=4,ensure_ascii=False)
+
 if __name__ == "__main__":
-    res = combine_results(*load_data())
-    print(group_results(res))
+    report()

@@ -1,0 +1,22 @@
+[
+    {
+        "pids": [
+            6422
+        ],
+        "score": 55,
+        "reasons": [
+            "similar name to a known process,distance of 1",
+            "Listening onUDP port 34148"
+        ]
+    },
+    {
+        "pids": [
+            4908,
+            4909
+        ],
+        "score": 20,
+        "reasons": [
+            "sudo execution in a relative path,Bash history needs to be checked"
+        ]
+    }
+]
