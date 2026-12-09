@@ -94,12 +94,11 @@ def analyzePsaux(data):
     stats["suspected"]=len(result)                   
     return result,stats
 
-if __name__ == "__main__":
+def executePath():
     with open("ressources/out/linux.psaux.json") as file:
         data = json.load(file)
     result,stats = analyzePsaux(data)
-    print(f"Total processes: {stats['total']}")
-    print(f"Programs analyzed: {stats['analyzed']}")
-    print(f"Suspicious programs found: {stats['suspected']}")
     with open("./out/psaux/suspicious_path.json", "w") as f:
         json.dump(result,f,indent=4)
+if __name__ == "__main__":
+    executePath()
