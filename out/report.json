@@ -5,9 +5,10 @@
         ],
         "process": "nettstat",
         "score": 55,
+        "level": "HIGH",
         "reasons": [
             "similar name to a known process,distance of 1",
-            "Listening onUDP port 34148"
+            "Listening on UDP port 34148"
         ]
     },
     {
@@ -17,6 +18,7 @@
         ],
         "process": "sudo ./youtube_downloader.elf",
         "score": 20,
+        "level": "LOW",
         "reasons": [
             "sudo execution in a relative path,Bash history needs to be checked"
         ]
