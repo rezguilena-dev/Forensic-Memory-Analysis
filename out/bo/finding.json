@@ -3,6 +3,7 @@
     "PID": 2810,
     "ARGS": "./buffer_overflow AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
     "COMM": "buffer_overflow",
+    "Callstack": 13,
     "children": [],
     "reason": "possible overflow on stack, suspicious argument number : 1"
   }
