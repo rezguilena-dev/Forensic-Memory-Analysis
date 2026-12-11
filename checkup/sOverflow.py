@@ -24,7 +24,6 @@ def getFromMalfind():
 
 def getFromCallstack(PID:int):
     #Récupère tout les appels au stack fait par le programme suspect
-    remCallStack = {}
     with open('ressources/out/2/linux_pscallstack.json') as jsF :
         jsD = json.load(jsF)
         i = 0
