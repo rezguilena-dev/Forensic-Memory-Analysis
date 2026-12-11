@@ -21,9 +21,20 @@ def count_WEIGHTS(info):
         else:
             score += WEIGHTS["absolute_path"]
             reasons.append("sudo execution in a non system path")
-    if info["Levenshtein"] and info["CheckPath"]:
+    
+    for e in info["BufferOverflow"]:
+        score += WEIGHTS["stack_exec"]
+        reasons.append("LIGNE 27")
+    
+    detectors = [info["Levenshtein"], info["CheckPath"], info["BufferOverflow"]]
+    cmp =0
+    for detect in detectors : 
+        if detect : 
+            cmp+=1
+    if cmp >= 2 : 
         score += WEIGHTS["multi_report"]
         reasons.append("Detected by multiple checks")
+       
     
     for element in info["vPort"]:
         if element["Source Addr"] in ('0.0.0.0',"::"):
@@ -38,23 +49,28 @@ def load_data():
         lev_res = json.load(f)
     with open("./out/psaux/suspicious_path.json","r") as f:
         paths_res=json.load(f)
-    with open("./out/ports/process_Info.json") as f:
+    with open("./out/ports/process_Info.json","r") as f:
         ports=json.load(f)
-    return lev_res,paths_res,ports
+    with open("./out/bo/finding.json")as f :
+        bo_res=json.load(f)
+
+    return lev_res,paths_res,bo_res,ports
 
 #combine les infos receuillies classes par pid
-def combine_results(lev_res,paths_res,ports):
+def combine_results(lev_res,paths_res,bo_res,ports):
     result ={} #stocke le pid et dans quelle verification il apparait
     def verif_dict(pid):
         if pid not in result :
-            result[pid]={"Levenshtein":[],"CheckPath": [],"vPort": []}
+            result[pid]={"Levenshtein":[],"CheckPath": [],"BufferOverflow":[],"vPort": []}
     for elem in lev_res:
         verif_dict(elem["PID"])
         result[elem["PID"]]["Levenshtein"].append(elem)
     for elem in paths_res: 
         verif_dict(elem["PID"])
         result[elem["PID"]]["CheckPath"].append(elem)
-
+    for elem in bo_res :
+        verif_dict(elem["PID"])
+        result[elem["PID"]]["BufferOverflow"].append(elem)
     for pid,val in ports.items():
         if int(pid) in result :
             result[int(pid)]["vPort"]=val
@@ -65,6 +81,8 @@ def get_ppid(info):
         return info["Levenshtein"][0]["PPID"]
     elif info["CheckPath"]:
         return info["CheckPath"][0]["PPID"]
+    elif info["BufferOverflow"]:
+        return info["BufferOverflow"][0]["PPID"]
     return None
 
 #gestion de la redondance dun processus et son fils
@@ -92,6 +110,7 @@ def create_report(events):
             "reasons": reasons,
 
         })
+    lines.sort(key=lambda x: x["score"], reverse=True)
     return lines
 
 

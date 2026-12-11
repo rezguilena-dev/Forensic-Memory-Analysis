@@ -5,6 +5,7 @@ WEIGHTS={
     "absolute_path":35,
     "relative_path":20,
     "port_listening":15,
+    "stack_exec":45,
     "multi_report":15,
 }
 THRESHOLDS =[
