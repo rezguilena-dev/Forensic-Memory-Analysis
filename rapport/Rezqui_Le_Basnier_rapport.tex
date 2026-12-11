@@ -3,7 +3,6 @@
 \usepackage[utf8]{inputenc}     
 \usepackage[english]{babel}
 \usepackage{xcolor}
-\usepackage{graphicx}
 \usepackage{listings}
 \lstset{frame=tb,
   language=Python,
@@ -34,6 +33,9 @@
 	pdfpagemode=FullScreen,
 }
 \usepackage{lmodern}
+\usepackage{graphicx}
+\setcounter{tocdepth}{4}
+\setcounter{secnumdepth}{4}
 
 \begin{document}
 	\title{Projet Hacking}
@@ -126,8 +128,35 @@
 	\subsection{Volatility 3}
 	
 	\subsubsection{Commandes porte dérobée}
+	Une explication des commandes de Volatility3 utilisées pendant la recherche d'attaque par porte dérobée dans le dump de RAM.
+	\paragraph{linux.pslist.PsList}
+	\paragraph{linux.pstree.PsTree}
 	
 	\subsubsection{Commandes buffer overflow}
+	Une explication des commandes de Volatility3 utilisées pendant la recherche de buffer overflow dans le dump de RAM.
+	\paragraph{linux.malware.malfind.Malfind}
+	\begin{figure}[ht!]
+		\centering
+    		\includegraphics[width=0.8\linewidth]{img/malfind.png}
+  		\caption{linux.malware.malfind.Malfind détails}
+  		\label{fig:malfind}
+	\end{figure}
+	
+	\paragraph{linux.psaux.PsAux}
+	\begin{figure}[ht!]
+		\centering
+    		\includegraphics[width=0.8\linewidth]{img/psaux.png}
+  		\caption{linux.psaux.PsAux détails}
+  		\label{fig:malfind}
+	\end{figure}
+	\paragraph{linux.pscallstack.PsCallStack}
+	\begin{figure}[ht!]
+		\centering
+    		\includegraphics[width=0.8\linewidth]{img/pscallstack.png}
+  		\caption{linux.pscallstack.PsCallStack détails}
+  		\label{fig:malfind}
+	\end{figure}
+	
 	
 	\subsection{Autre}
 	
@@ -147,6 +176,7 @@
   \bibitem{vm}
   Auteur, \emph{nom ressource}, site/maison d'édition, date.
   \href{}{lien cliquable}.
+  
 \end{thebibliography}
 
 \end{document}
