@@ -7,5 +7,6 @@ from .correlation import report
 DETECTORS= {
   "levenshtein":execute_levenshtein,
   "path": executePath,
+  "port": verif_port,
   "buffer_overflow":superFunction,
 }

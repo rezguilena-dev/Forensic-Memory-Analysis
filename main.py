@@ -10,14 +10,19 @@ def main():
   x.add_argument("checks",nargs='*',choices=DETECTORS,help="Checks to run(default: all)")
   args = x.parse_args()
   checks= args.checks or list(DETECTORS)
-
+  for f in [  "out/pstree/findings.json",
+              "out/psaux/suspicious_path.json",
+              "out/ports/process_Info.json",
+              "out/bo/finding.json"]:
+              if os.path.exists(f):
+                os.remove(f)
+        
   for i,check in enumerate(checks,start=1) : 
     print("***************************")
     print(f"verification number {i} : {check}\n")
     DETECTORS[check]()
 
-  print(f"Port Verification launched ...")
-  verif_port()
+
   print(f"{PURPLE}********** FINAL REPORT **********{RESET}")
   report()
   

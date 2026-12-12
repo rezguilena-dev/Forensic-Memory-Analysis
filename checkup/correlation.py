@@ -1,6 +1,6 @@
 import json 
 import sys
-from .config import WEIGHTS,THRESHOLDS,COLORS,RESET
+from .config import load_json,WEIGHTS,THRESHOLDS,COLORS,RESET
 
 def count_WEIGHTS(info):
     score =0
@@ -45,15 +45,10 @@ def count_WEIGHTS(info):
 
 
 def load_data():
-    with open("./out/pstree/findings.json","r") as f:
-        lev_res = json.load(f)
-    with open("./out/psaux/suspicious_path.json","r") as f:
-        paths_res=json.load(f)
-    with open("./out/ports/process_Info.json","r") as f:
-        ports=json.load(f)
-    with open("./out/bo/finding.json")as f :
-        bo_res=json.load(f)
-
+    lev_res = load_json("./out/pstree/findings.json")
+    paths_res = load_json("./out/psaux/suspicious_path.json")
+    ports = load_json("./out/ports/process_Info.json") or {}
+    bo_res=load_json("./out/bo/finding.json")
     return lev_res,paths_res,bo_res,ports
 
 #combine les infos receuillies classes par pid

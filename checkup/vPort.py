@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 import sys
 sys.dont_write_bytecode = True
-
+from .config import load_json
 import json
 
 rem = {}
@@ -69,8 +69,7 @@ def getPortFromJSON(filepath:str)->int:
 
 #recupere les pid suspects issus de levenshtein
 def get_PID():
-  with open("./out/pstree/findings.json","r") as f:
-        findings = json.load(f)
+  findings= load_json("./out/pstree/findings.json") 
   pids=[]
   for proc in findings :
     pids.append(proc["PID"])
@@ -78,8 +77,7 @@ def get_PID():
 
 def verif_port():
   #getPortL([4909])
-  with open("./out/psaux/suspicious_path.json","r") as f:
-        path_findings = json.load(f)
+  path_findings = load_json("./out/psaux/suspicious_path.json")
   pids = get_PID()
   for proc in path_findings:
     pids.append(proc["PID"])

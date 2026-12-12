@@ -60,7 +60,7 @@ def makeFormat(rem2key:int):
     if cmpt > 0:
         reason += f", suspicious argument number : {cmpt}"
 
-    fRem.append({"PID" : pid, "ARGS" : args, "COMM" : com, "Callstack" : len(remCallStack.keys()), "children" : children, "reason" : reason})    
+    fRem.append({"PID" : pid,"PPID" : remPsaux[rem2key]['PPID'], "ARGS" : args, "COMM" : com, "Callstack" : len(remCallStack.keys()), "children" : children, "reason" : reason})    
 
 def writefindings():
     with open(f"out/bo/finding.json","w") as f:

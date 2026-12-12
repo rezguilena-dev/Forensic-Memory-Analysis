@@ -1,4 +1,10 @@
-
+import json
+def load_json(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
 WEIGHTS={
     "leven_01":40,
     "leven_02":25,
