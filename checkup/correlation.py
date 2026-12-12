@@ -24,7 +24,7 @@ def count_WEIGHTS(info):
     
     for e in info["BufferOverflow"]:
         score += WEIGHTS["stack_exec"]
-        with open(f"out/bo/finding.json","w") as jsF:
+        with open(f"out/bo/finding.json","r") as jsF:
             jsD = json.load(jsF)
             reasons.append(jsD[0]['reason'])
     
