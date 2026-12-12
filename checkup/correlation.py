@@ -24,7 +24,9 @@ def count_WEIGHTS(info):
     
     for e in info["BufferOverflow"]:
         score += WEIGHTS["stack_exec"]
-        reasons.append("LIGNE 27")
+        with open(f"out/bo/finding.json","w") as jsF:
+            jsD = json.load(jsF)
+            reasons.append(jsD[0]['reason'])
     
     detectors = [info["Levenshtein"], info["CheckPath"], info["BufferOverflow"]]
     cmp =0
