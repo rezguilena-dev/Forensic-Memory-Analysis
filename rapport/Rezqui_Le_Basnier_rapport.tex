@@ -1,9 +1,10 @@
-\documentclass{article}
+\documentclass[12pt]{article}
 \usepackage[T1]{fontenc}       
 \usepackage[utf8]{inputenc}     
 \usepackage[english]{babel}
 \usepackage{xcolor}
 \usepackage{listings}
+\usepackage{tabularx}
 \lstset{frame=tb,
   language=Python,
   aboveskip=3mm,
@@ -35,148 +36,425 @@
 \usepackage{lmodern}
 \usepackage{graphicx}
 \setcounter{tocdepth}{4}
-\setcounter{secnumdepth}{4}
+%\setcounter{secnumdepth}{4}
+
+\title{
+    \vspace{1cm}
+    \includegraphics[width=0.35\textwidth]{img/unicaen.jpg}
+    \hspace{1cm}
+    \includegraphics[width=0.20\textwidth]{img/ensi.png} \\
+    \vspace{3cm}
+    \textbf{\huge Projet : analyse forensique de la mémoire vive }\\
+    \large Unité d'enseignement : Hacking éthique\\
+    \vspace{1cm}
+}
+\author{Réalisé par : \\ \textbf{Rezgui Léna} \\ \textbf{Le Basnier Audrey}}
+
+\date
+{Enseignant encadrant :\\
+\textbf{Lacharme Patrick}\\
+\vspace{0.5cm}}
+
 
 \begin{document}
-	\title{Projet Hacking}
-	\author{REZGUI Léna, LE BASNIER Audrey}
-	\date{octobre 2026 - décembre 2026}
 	\maketitle
 	\newpage
 	\tableofcontents
 	\newpage
 	
-	\section{Introduction}
-	Ce document a pour objectif de détailler le travail réalisé dans le cadre du projet de l'UE hacking éthique de premier semestre du master Cybersécurité. Pour ce projet nous avons pris la décision de nous intéresser à la mémoire RAM et à ce qui peut y être représenté quand on récupère son contenu pour l'analyser. Notre projet est donc d'analyser la RAM dans le but de créer un outil qui permettrait de rassembler les traces laissées par la mise en place d'une attaque et de les rassembler à un même endroit. De plus nous avons voulu mettre en place un système de classification des traces pour les ordonner de celles nécessitant une attention immédiate à celles moins urgentes.
+	\section{Introduction}\label{chap:intro}
 
-	\section{Gestion de projet}
-	Ce projet est encadré par : Patrick Lacharme\\
+	\subsection{Contexte du projet}
 	
-	Dans un premier temps nous nous sommes intéressées sur ce qui était représenté dans la RAM et les logs d'un ordinateur. Nous avons ensuite décidé de nous concentrer uniquement sur la RAM. Plus particulièrement sur les attaques à porte dérobées.
+Ce document présente le travail réalisé dans le cadre du projet de l'UE Hacking éthique du Master 1 Cybersécurité. Nous avons choisi de nous intéresser à la mémoire vive (RAM) et aux traces d'activité qu'elle conserve, et que l'on peut récupérer lors d'une acquisition mémoire à des fins d'analyse.\\
+
+L'objectif du projet est de concevoir un outil d'analyse de dumps mémoire qui détecte les traces laissées par la mise en place d'une attaque et les regroupe dans un rapport unique. Afin de faciliter le travail d'un analyste, l'outil propose également un système de classification : chaque trace est évaluée selon son niveau de priorité, des indices nécessitant une attention immédiate jusqu'aux plus secondaires.
+
+	%\subsection{Plan du rapport}
+
+	\section{Gestion du projet}\label{chap:gestion}	
 	
-	\subsection{OCTOBRE}
-	\textcolor{red}{Répartition des tâches?} 
-	\subsubsection{Semaine 1}
-	\underline{5 octobre - 9 octobre}\\
-	Cette semaine a été consacrée à la recherche d'informations sur la RAM, les logs, les possibilités d'exploitation, les traces qui sont trouvables dans ceux ci et les outils disponibles.\\
-		
-	\underline{Mail 7 oct.:}
-	[Avec mon binôme, nous avons pensé réaliser un projet autour de la forensique mémoire. L'idée serait de développer un outil capable d'exploiter une image de la RAM ainsi que des logs afin de générer un compte rendu contenant les informations et comportements inhabituels qui méritent d'être examinés par un analyste. Dans un seconde temps, nous souhaiterions automatiser davantage l'analyse et utilisant du traitement de données et un modèle d'apprentissage, afin que l'outil puisse apprendre les comportements habituels et détecter automatiquement les anomalies. Nous souhaiterions avoir votre avis sur cette idée et savoir si vous pensez que le projet est réalisable à notre échelle.]\\
-	
-	\underline{Décision :} Début des recherches.
-	
-	\subsubsection{Semaine 2}
-	\underline{12 octobre - 16 octobre}\\
-	Familiarisation avec les outils \texttt{Volatility?, Lime/lvm}. Étude d'un dump RAM compromis (recherche des traces liées à une attaque) et compréhension des logs (réalisation de lab en rapport avec les logs).\\
-		
-	\underline{Mail 14 oct.:}
-	[Nous avons récupéré un dump RAM d'un lab 13Cubed (Ubuntu, noyau 6.5.0-41). Après installation de Volatility 3, nous avons identifié la version du noyau avec banners.Banners, puis téléchargé le fichier de symboles correspondant. Les sorties des plugins Volatility 3 sont enregistrés en JSON (Ressources/JSon Files). Un script python affiche ses fichiers de façon lisibles(notamment l'arbre des processus).
-	contraintes actuelles : Le lab actuel (pur dump RAM) ne contient pas de données disque ce qui limite notre capacité à corréler avec les logs systèmes, les solutions actuelles sont : \begin{itemize}
-	\item Générer des logs synthétiques de test et rester sur du linux ; cela nous permettrait de travailler sur un environnement récent (2024) et entamer le code de l'outil.
-	\item Passer sur un autre lab Linux mais ces derniers portent sur des versions anciennes (commme Ulysses de cyberdéfense que nous avons testé et qui date de 2008).
-	\item Passer sur un lab Windows ; offre plus de sources de corrélation mais implique un changement d'environnement et d'une partie de notre méthodologie.
-	\end{itemize}
-	Nous pourrons faire le point sur ces options demain et choisir la plus appropriée.]\\
-	
-	\underline{Décision :} Abandonner les logs et ce concentrer uniquement sur la recherche de traces dans un dump de RAM.
-	
-	\subsubsection{Semaine 3}
-	\underline{19 octobre - 23 octobre}\\
-	Début du développement de l'outil pour trouver les traces liées ou pouvant être liées à une attaques à porte dérobée.\\
-	
-	\underline{Mail 21 oct.:} [Nous avons développé un programme qui nous permet de trouver les traces de ce qui ressemble à une attaque à porte dérobée dans la RAM. Plus précisément celle qui se cachent derrière des noms similaires à ceux des commandes du terminal Linux. D'abord nous cherchons avec la distance de Levenstein l'écart entre les noms de processus et les commandes du terminal Linux. Si cet écart est d'une distance de 1 ou de 2 nous considérons cela comme à vérifier. Nous récupérons après la chaîne des processus père de celui suspecté et la recopions dans un ficher à côté. 
-	Ensuite, grâce au PID du processus suspecté nous regardons s'il a ouvert/utilisé des ports pour communiquer. Si oui, nous recopions ses instances d'utilisation dans un autre fichier, en vu d'un examen plus poussé.]\\
-	
-	\underline{Décision :} Restructuration du projet.
-	
-	\subsubsection{Semaine 4}
-	\underline{26 octobre - 30 octobre}\\
-	Mise en place d'une architecture plus structurée pour l'outil. Continuation du développement de l'outil. Nettoyage des fichiers JSON et de leur mise en page.\\
-	
-	\underline{Mail 29 oct.:} [Nous avons eu quelques soucis avec le code. Nous avons ajouté une classe Verify qui s'occupe de lancer les différentes vérifications sur le dump RAM récupéré. La classe génère aussi une sortie sous format JSON des parties à vérifier. De plus nous avons ajouté des chemins qui s'occupe de chercher si un programme a été exécuté en root sur un chemin qui n'est pas un chemin système.]\\
-	
-	\underline{Décision :} Pour décembre, ajouter une nouvelle attaque au répertoire d'analyse d'attaque possible, voire deux si le temps le permet.
-	\subsection{DÉCEMBRE}
-	\subsubsection{Semaine 5 et 6}
-	\underline{30 novembre - 11 décembre}\\
-	Recherche d'une nouvelle attaque visible en RAM (buffer overflow). Standardisation du code de l'outil. Création de mémoire vive infectée dans le but de tester l'outil. Fin du développement de l'outil. Rédaction rapport.\\
-	
-	\underline{Mail 1 dec.:} [Pour les semaines à venir, nous prévoyons de travailler à deux sur les points suivants :
+	\subsection{Répartition des tâches}
+Durant les 6 semaines du projet nous avons décidé de répartir le travail de la façon suivante :\\ \\
+	\textbf{LE BASNIER Audrey :} 
 	\begin{itemize}
-	\item l'ajout d'une nouvelle attaque à détecter (la piste envisagée est le buffer overflow).
-	\item la mise en place d'un rendu visuel plus soigné.
-	\item la rédaction du rapport.
-	\item la préparation de la présentation.
+		\item Vérification des ports et sockets (\texttt{vPort.py})
+		\item Détection de buffer overflow (\texttt{sOverflow.py}).
 	\end{itemize}
-Étant donné le temps restant, nous ne comptons pas répartir les tâches semaine par semaine : nous nous efforcerons simplement d'avancer de manière rapide et efficace, en binôme.]\\
-	
-	\section{Dépôt Git}
+	\textbf{	REZGUI Léna :}
+	\begin{itemize}
+		\item Détection des noms de processus usurpés (\texttt{levenshtein.py})
+		\item Détection des chemins d'exécution suspects (\texttt{checkPath.py}).
+	\end{itemize}
+	\textbf{Travail en binôme :}
+	\begin{itemize}
+		\item Analyse des dumps de RAM
+		\item Corrélation des résultats (\texttt{correlation.py})
+		\item Mise en place du système de scoring
+		\item Réalisation des tests
+		\item Rédaction du rapport
+	\end{itemize}
 
-	Lien dépôt git: \url{https://github.com/rezguilena-dev/Forensic-Memory-Analysis.git}.
-	
-	\section{Projet}
-	\subsection{Attaques à porte dérobée}
-	[...] qui consiste du côté de l'attaquant à mettre en place un accès sur la machine cible qui passerais inaperçu jusqu'à ce qu'il soit trop tard. 
-	
-	\subsection{Attaque buffer overflow}
-	
-	\subsection{Création RAM infectée}
-	Cette partie détaille les étapes nécessaires à la réalisation d'un dump de mémoire RAM contenant les traces d'un buffer overflow.
+	\subsection{Utilisation de Git}
 
-	\subsection{Script shell}	
-	
-	\subsection{Volatility 3}
-	
-	\subsubsection{Commandes porte dérobée}
-	Une explication des commandes de Volatility3 utilisées pendant la recherche d'attaque par porte dérobée dans le dump de RAM.
-	\paragraph{linux.pslist.PsList}
-	\paragraph{linux.pstree.PsTree}
-	
-	\subsubsection{Commandes buffer overflow}
-	Une explication des commandes de Volatility3 utilisées pendant la recherche de buffer overflow dans le dump de RAM.
-	\paragraph{linux.malware.malfind.Malfind}
-	\begin{figure}[ht!]
+Afin de travailler en binôme et de suivre l'avancement du projet, nous avons fait de la gestion de version sur l'ensemble du code à l'aide d'un dépôt Git partagé, disponible à l'adresse suivante :\\ \url{https://github.com/rezguilena-dev/Forensic-Memory-Analysis}.
+
+	\subsection{Planning}
+
+Le projet s'est déroulé au cours des mois d'octobre et décembre. Le travail a été découpé en semaines de 5 jours, avec un point par mail à l'enseignant à la fin de chaque période, ce qui nous a permis de valider la suite du projet prévue ou de nous réorienter.
+
+	\begin{table}[h]
 		\centering
-    		\includegraphics[width=0.8\linewidth]{img/malfind.png}
-  		\caption{linux.malware.malfind.Malfind détails}
-  		\label{fig:malfind}
+		\small
+		\begin{tabularx}{\textwidth}{|l|X|X|}
+			\hline
+			\textbf{Période} & \textbf{Travail réalisé} & \textbf{Décision} \\
+			\hline
+5 -- 9 oct. & Recherches sur la RAM, les logs, les traces exploitables et les outils disponibles. Proposition du sujet à l'enseignant. & Début des recherches \\
+			\hline
+12 -- 16 oct. & Prise en main de Volatility 3, étude d'un dump compromis (lab 13Cubed, Ubuntu, noyau 6.5.0-41), enregistrement des sorties des plugins en JSON. & Abandon des logs : concentration sur la recherche de traces dans un dump de RAM \\
+			\hline
+19 -- 23 oct. & Premier détecteur : recherche de noms de processus proches de commandes Linux (distance de Levenshtein),puis analyse des ports utilisés par les processus suspects. & Restructuration du projet \\
+			\hline
+26 -- 30 oct. & Architecture plus structurée,nettoyage des sorties JSON, détection des exécutions hors chemins système. & Ajout d'une nouvelle attaque en décembre \\
+			\hline
+30 nov. -- 11 déc. & Détection du buffer overflow,Uniformisation du code, création de mémoire infectée pour les tests,corrélation et scoring, rédaction du rapport. & Travail en binôme, sans répartition hebdomadaire \\
+			\hline
+		\end{tabularx}
+		\caption{Planning du projet.}\label{tab:planning}
+	\end{table}
+
+Les premières semaines du mois d'octobre ont servi à définir les fondations de l'outil. L'idée initiale d'une corrélation avec les logs système ainsi que la définition d'un modèle d'apprentissage ont été écartées. Nous avons favorisé l'idée d'une analyse centrée uniquement sur la RAM, le dump utilisé ne contenant pas de données disque. Le reste du mois a été consacré à la consolidation de l'outil. Les deux dernières semaines du projet en décembre ont été dédiées à l'ajout d'une détection d'attaque par buffer overflow, à la réalisation de tests sur l'outil et à la rédaction du rapport.
+
+
+	\section{Contexte technique}\label{chap:contexte}
+	\subsection{Analyse de la mémoire vive}
+Avant de commencer le développement l'outil, nous avons analysé manuellement un premier dump de mémoire vive(lab 13Cubed, Ubuntu,noyau 6.5.0-41) afin d'identifier l'attaque et les traces qu'elle a laissé en mémoire. Cette analyse a mis en évidence une tâche planifiée installée avec \texttt{crontab} le 3 juillet 2024 et exécutant \texttt{/usr/bin/nettstat} à chaque heure pleine. Ce nom de processus imite l'outil système \texttt{netstat} et sert de mécanisme de persistance. Le processus correspondant ouvre par ailleurs un port UDP en écoute sur toutes les interfaces. Ces observations ont guidé la conception de nos détecteurs.\\ La figure~\ref{fig:cron} montre le contenu du crontab récupéré dans le page cache.
+
+	\begin{figure}[!h]
+  		\centering
+  		\includegraphics[width=1.2\textwidth]{img/cron.png}
+  		\caption{Tâche planifiée installée avec \texttt{crontab} .}\label{fig:cron}
+	\end{figure}
+
+
+	\subsection{Volatility et plugins utilisés}
+Volatility~3 est un framework open source d'analyse de mémoire vive en python. Pour interpréter un dump de RAM sous Linux, il nécessite la table des symboles du noyau correspondant : nous avons identifié la version du noyau avec le plugin \texttt{banners.Banners}, puis téléchargé le fichier de symboles associé. Les sorties des plugins sont exportées au format JSON grâce à l'option \texttt{-r} de Volatility et constituent l'entrée de notre outil.
+	
+	
+	\begin{table}[h]
+		\centering
+		\small
+		\begin{tabularx}{\textwidth}{|l|X|l|}
+			\hline
+\textbf{Plugin} & \textbf{Information fournie} & \textbf{Utilisé par} \\
+			\hline
+\texttt{linux.psaux} & Processus et leurs arguments de lancement & checkPath \& Buffer overflow  \\
+			\hline
+\texttt{linux.pstree} & Arbre des processus  & Levenshtein \\
+			\hline
+\texttt{linux.sockstat} & Sockets ouvertes par processus & vPort \\
+			\hline
+\texttt{linux.malware.malfind} & Régions mémoire suspectes (exécutables non rattachées à un fichier) & Buffer overflow \\
+			\hline
+\texttt{linux.pscallstack} & Pile d'appels noyau des processus & Buffer Overflow \\
+			\hline
+
+		\end{tabularx}
+		\caption{Plugins Volatility utilisés.}\label{tab:plugins}
+	\end{table}
+
+	\subsection{Techniques d'attaque visées}
+
+Une analyse de mémoire ne permet pas, à elle seule, d'affirmer qu'une attaque a eu lieu : elle met en évidence les traces compatibles avec certains comportements, qui doivent ensuite être confirmé par un analyste. Notre outil met en avant de possibles pistes à étudier sans pour autant conclure à une attaque. 
+
+	\paragraph{Mise en place d'une porte dérobée avec persistance.} Le premier dump de RAM que nous avons étudié présente un ensemble d'indices compatibles avec ce type de comportement : une tâche cron exécutant à chaque heure pleine un programme au nom proche d'une commande système \texttt{netstat}, et une socket UDP liée à toutes les interfaces par le processus correspondant. Ces traces évoquent une persistance par tâche planifiée\textbf{ (technique T1053.003,\emph{Scheduled Task/Job : Cron})} et un détournement de nom d'outil légitime\textbf{(T1036, \emph{Masquerading})}.Le dump ne permet pas de connaître le rôle exact du programme : seule l'analyse de son binaire le permettrait.
+
+	\paragraph{Buffer overflow.} Le second dump RAM contient une région mémoire exécutable située dans la pile d'un processus, signalée par \texttt{malfind}. Cette configuration est inhabituelle, car la pile contient normalement des données et non du code. Ce plus elle est compatible avec l'exécution d'un code injecté après un dépassement de tampon.
+
+	\section{Architecture de l'outil}\label{chap:architecture}
+	\subsection{Vue d'ensemble}
+L’organisation des fichiers du projet est détaillée dans la figure~\ref{fig:arborescence} ci dessous.
+
+	\begin{figure}[!h]
+		\begin{lstlisting}[language={python}]
+projet/
+|-- main.py              # point d'entree de l'outil
+|-- checkup/              
+|   |-- config.py        # fichier contenant les configurations
+|   |-- levenshtein.py   # verifie les noms de processus usurpes
+|   |-- checkPath.py     # verifie les chemins d'execution suspects
+|   |-- sOverflow.py     # verification buffer overflow
+|   |-- vPort.py         # recupere les ports et sockets
+|   |-- correlation.py   # scoring et rapport final
+|-- ressources/out/      # sorties JSON de Volatility
+|   |-- 2/               # second dump RAM
+|-- out/                 # resultats de l'outil
+    |-- pstree/
+    |-- psaux/
+    |-- bo/
+    |-- ports/
+    |-- report.json
+		\end{lstlisting}
+		\caption{Arborescence simplifiée du projet.}\label{fig:arborescence}
+	\end{figure}
+
+	\subsection{Format des données échangées}
+
+Les plugins Volatility sont exécutés avec l'option \texttt{-r} (sortie sous format JSON). Chaque sortie est une liste d'objets JSON stockés dans le dossier \textbf{ressources/out}. A raison d'un fichier par plugin. \\ \\Par exemple, pour \texttt{linux.psaux} :
+
+	\begin{lstlisting}[language=bash]
+vol -s /content/symbols -f <dump file> -r json linux.psaux > ressources/out/linux_psaux.json
+	\end{lstlisting}
+
+Les fichiers obtenu à la sortie de notre outil, un par processus, indiquent notamment le PID du processus, le PID de son parent (PPID), son nom et ses arguments de lancement. \\ \\
+Chaque détecteur enregistre ses résultats dans son propre fichier JSON, et leur
+formatage diffère légèrement. Ce choix est volontaire et permet à l'analyste de pouvoir consulter plus en détail les résultats de chaque détecteur séparément. Les résultats des deux attaques différentes recherchées sont rangés dans des répertoires différents pour éviter de mélanger les fichiers de sortie (notamment ceux des deux psaux).
+
+Le seul élément commun à tous ces résultats est le PID. Le module de corrélation
+s'appuie donc sur lui pour regrouper les résultats dans une structure unique,
+où chaque PID est associé aux alertes de chaque détecteur :
+
+	\begin{lstlisting}[language={python}, caption={Structure construite par la corrélation}]
+{
+  1234: {
+    "Levenshtein": [ ... ],
+    "CheckPath":   [ ... ],
+    "vPort":       [ ... ]
+  }
+}
+	\end{lstlisting}
+
+C'est sur cette structure que s'appuient la fusion des processus parent et
+enfant et le calcul du score (section~\ref{chap:correlation}).
+	
+	\section{Les détecteurs}\label{chap:detecteurs}
+	\subsection{Détection des noms de processus usurpés}
+Ce détecteur cherche les processus dont le nom imite celui d'un programme
+légitime, comme le processus \texttt{nettstat} qui imite la commande \texttt{netstat} dans le premier dump RAM (technique T1036, \emph{Masquerading}). Un attaquant est souvent amené à utiliser cette technique pour faire passer inaperçu un processus malveillant.
+
+	\paragraph{Distance de Levenshtein.} Pour mesurer la ressemblance entre deux
+noms, nous utilisons la distance de Levenshtein qui calcule le nombre minimal d'insertions, de suppressions ou de substitutions de caractères nécessaires pour passer d'une chaîne à l'autre. Par exemple, la distance entre \texttt{nettstat} et
+\texttt{netstat} vaut 1, puisqu'il suffit de supprimer un \texttt{t}. Elle est
+calculée  à l'aide d'une matrice de taille
+$(n+1)\times(m+1)$ où $n$ et $m$ sont les longueurs des deux noms.
+
+	\paragraph{Liste de références.} Chaque processus présent dans le fichier \textbf{ressources/out/linux.\\pstree.json} est comparé à une liste de processus considérés comme légitimes. Sous Linux, le nom d'un processus est limité à 15 caractères dans le champ COMM. Ainsi,certains processus comme gnome-session-binary apparaît sous forme tronquée, ie:  \texttt{gnome-session-b}.
+
+	\paragraph{Seuil de détection.} Un processus est signalé si une de ses distances calculées est inférieure ou égale à un seuil fixé. Le seuil dépend de la longueur du nom : il vaut 1 pour les noms de 4 caractères ou moins, et 2 au-delà. Les noms courts (\texttt{ls}, \texttt{ps}, \texttt{sh}, \texttt{ss}) sont en effet très proches les uns des autres, et un seuil de 2 produirait de nombreux faux positifs.
+
+	\paragraph{Parcours de l'arbre des processus.} Le détecteur prend en entrée le résultat de l'analyse \texttt{linux.pstree}, qui représente les processus sous la forme d'un arbre hiérarchique. Il parcourt cet arbre de manière récursive, en excluant le processus de PID 2 (\texttt{kthreadd}) ainsi que l'ensemble de ses descendants. En effet, ce processus est le parent des threads du noyau, des tâches internes à Linux qui ne correspondent à aucun programme utilisateur. Les inclure risquerait de produire des faux positifs
+
+	\paragraph{Résultats.} Le détecteur produit deux fichiers. Le premier,
+\texttt{suspicious\_proc.json}, conserve l'arborescence entière contenant le processus suspect cela permet pour un analyste de retrouver le contexte. Le second, \texttt{findings.json}, contient uniquement les processus suspects, avec leur PID, leur PPID, leur nom, la distance de levenshtein obtenue ainsi que la raison pour laquelle il a été signalé : c'est ce fichier qu'utilise le module de corrélation.
+
+	\subsection{Détection des chemins d'exécution suspects}
+	
+	
+Les programmes installés par le système se trouvent généralement dans des répertoires dédiés, tels que \textbf{/usr/bin},\textbf{/usr/sbin}... Par conséquent, l'exécution d'un programme avec les privilèges administrateur (\texttt{sudo}) depuis un emplacement inhabituel, comme le répertoire personnel d'un utilisateur ou le répertoire temporaire (/tmp), constitue un comportement qui mérite une attention particulière. Toutefois, ce comportement ne suffit pas à caractériser une activité malveillante et nécessite une analyse complémentaire.
+
+	\paragraph{Extraction du programme exécuté.} Le détecteur analyse les
+arguments de chaque processus fournis par \texttt{linux.psaux}. Lorsque la
+commande commence par \texttt{sudo}, celui-ci est ignoré, ainsi que ses
+options et leurs éventuelles valeurs, afin d'isoler le programme réellement
+lancé. Seuls les programmes désignés par un chemin (\texttt{/}, \texttt{./} ou \texttt{../}) sont conservés. Les threads noyau, dont le nom apparaît entre crochets, sont écartés.
+
+	\paragraph{Classification.} Deux cas sont signalés :
+	\begin{itemize}
+  		\item \textbf{chemin absolu hors des répertoires système} : après normalisation, le chemin n'appartient à aucun des répertoires de la liste de référence ;
+		\item \textbf{chemin relatif} : le dump ne permet pas ici de déterminer le répertoire d'origine, cela doit donc être vérifier par un analyste, par exemple dans l'historique \texttt{Bash}.
+	\end{itemize}
+
+	\paragraph{Résultats.} Les processus suspects sont enregistrés dans
+\texttt{suspicious\_path.json} avec leur PID, leur PPID, leurs arguments,
+le programme concerné, le type de chemin et la raison du signalement.
+
+
+	\subsection{Vérification des ports et sockets}
+Ce détecteur cherche les ports et/ou sockets ouverts par un processus grâce au PID de ce dernier. Il ne s'exécute qu'après la détection de nom usurpé et la détection de chemin suspect. 
+
+	\paragraph{Récupération des ports et sockets.} Dans un premier temps, les PIDs des processus suspects vont être récupérés dans les sorties des précédentes détections. Ensuite le détecteur va rechercher dans le fichier \texttt{linux.sockstat} obtenu du dump RAM pour récupérer toute les interactions du processus avec des ports ou sockets. Ces interactions sont listées par le détecteur et séparés par processus.  
+
+	\paragraph{Résultats.} Les interactions d'un processus avec les ports et/ou sockets de la machine sont enregistrés dans le répertoire \texttt{out/ports/}.
+
+	\subsection{Détection de buffer overflow}
+Ce détecteur cherche si une attaque par buffer overflow aurait été exécuté sur la machine. Plus précisément une attaque par buffer overflow utilisant le stack d'un processus pour faire passer d'autre instructions qui ne seraient pas autorisés comme par exemple injecter des instructions pour que le processus ouvre un terminal.
+
+	\paragraph{Recherche d'utilisation du stack.} Dans un premier temps ce détecteur va utiliser le contenu de la sortie du plugin \texttt{linux.malware.malfind} en ce focalisant pour chaque objet sur la ligne \texttt{"path"} et vérifier si l'un de ces objets contient la valeur \texttt{[stack]}. Si un objet est trouvé contenant cette valeur, alors la suite des vérification est lancé.
+
+	\paragraph{Récupération des arguments.} L'étape suivante de ce détecteur est de récupérer les arguments passés en ligne de commande au processus suspect. Cela va souvent ce manifester par de longue chaine de caractères pour provoquer l'overflow du buffer et réécrire sur la valeur de sortie d'une fonction dans le stack pour pouvoir ensuite injecter le code souhaité.
+
+	\paragraph{Récupération des appels noyaux.} Enfin le détecteur va récupérer la liste d'appels au noyau de la machine fait par le processus suspect. Si une instruction a été injectée par overflow grâce à ce processus, par exemple une demande d'ouverture de terminal, elle apparaitra dans la liste.
+
+	\paragraph{Résultats.} Ce détecteur rassemble toutes ces informations dans le répertoire \texttt{out/bo/}. De plus les noms des fichiers contenant les précisions contiennent le PID du processus suspect pour les différencier dans le cas où plusieurs buffer overflow utilisant le stack serait détectés. Le détecteur créer aussi un fichier \texttt{finding.json} qui rassemble tout les résumés des découvertes sur les potentiels overflow avec leur PID, leurs arguments et une raison pour laquelle ces processus sont considéré suspects.
+
+	\section{Corrélation et scoring}\label{chap:correlation}
+Le script \texttt{correlation.py} a pour rôle de : centraliser les résultats des détecteurs,
+attribuer un score à chaque événement et produire le rapport final.
+
+	\subsection{Regroupement des résultats par PID}
+Les résultats produits par les différents détecteurs sont récupérés à partir de leurs fichiers JSON respectifs. Ils sont ensuite regroupés par PID afin d'associer à chaque processus les différentes alertes le concernant, notamment celles liées aux noms de processus usurpés, aux chemins d'exécution suspects et aux dépassements de tampon(buffer overflow) ainsi que les informations concernant ses ports .
+La
+figure~\ref{lst:regroupement} illustre la structure obtenue.
+
+	\begin{figure}[h]
+		\begin{lstlisting}[language={python}]
+{
+  6422: {
+    "Levenshtein": [
+      {"PID": 6422, "PPID":..., "COMM": "nettstat", "distance": 1,...}
+    ],
+    "CheckPath": [],
+    "BufferOverflow": [],
+    "vPort": [
+      {"PID": 6422, "Proto": "UDP",
+       "Source Addr": "0.0.0.0", "Source Port": 34148,...}
+    ]
+  }
+}
+		\end{lstlisting}
+		\caption{Structure des données regroupées par PID.}\label{lst:regroupement}
 	\end{figure}
 	
-	\paragraph{linux.psaux.PsAux}
-	\begin{figure}[ht!]
+	\subsection{Fusion des processus parent et enfant}
+Une même action peut être signalée sur plusieurs processus d'une même branche. Grâce au PPID, ces processus sont réunis en un seul événement. Le score est calculé à partir des alertes du processus parent uniquement, pour ne pas compter plusieurs fois la même action.
+
+	\subsection{Barème de pondération}
+Chaque indice apporte un nombre de points (tableau~\ref{tab:bareme}), et
+leur somme détermine le niveau de priorité (tableau~\ref{tab:niveaux}).
+
+	\begin{table}[h]
 		\centering
-    		\includegraphics[width=0.8\linewidth]{img/psaux.png}
-  		\caption{linux.psaux.PsAux détails}
-  		\label{fig:malfind}
-	\end{figure}
-	\paragraph{linux.pscallstack.PsCallStack}
-	\begin{figure}[ht!]
+		\small
+		\begin{tabularx}{\textwidth}{|X|l|}
+			\hline
+\textbf{Indice} & \textbf{Points} \\
+			\hline
+Nom à une distance de 1 d'un processus connu & 40 \\
+			\hline
+Nom à une distance de 2 & 25 \\
+			\hline
+Exécution par chemin relatif & 20 \\
+			\hline
+Exécution hors des répertoires système & 35 \\
+			\hline
+Région exécutable dans la pile & 45 \\
+			\hline
+Signalement par au moins deux détecteurs & 15 \\
+			\hline
+Socket liée à toutes les interfaces & 15 \\
+			\hline
+		\end{tabularx}
+		\caption{Barème de pondération.}\label{tab:bareme}
+	\end{table}
+
+	\begin{table}[h]
 		\centering
-    		\includegraphics[width=0.8\linewidth]{img/pscallstack.png}
-  		\caption{linux.pscallstack.PsCallStack détails}
-  		\label{fig:malfind}
+		\small
+		\begin{tabularx}{0.6\textwidth}{|X|c|}
+			\hline
+\textbf{Niveau} & \textbf{Score} \\
+			\hline
+\texttt{CRITICAL} & 80 et plus \\
+			\hline
+\texttt{HIGH} & 50 à 79 \\
+			\hline
+\texttt{MEDIUM} & 30 à 49 \\
+			\hline
+\texttt{LOW} & 0 à 29 \\
+			\hline
+		\end{tabularx}
+		\caption{Niveaux de priorité selon le score.}\label{tab:niveaux}
+	\end{table}
+
+	\subsection{Rapport final}
+Le rapport final est la dernière étape de l'analyse. Chaque détecteur produit ses propres résultats, dans un format qui lui est spécifique : les consulter séparément obligerait l'analyste à regrouper lui-même les PID d'un fichier à l'autre. Pour répondre à ce problème le rapport présente une vue globale des processus à examiner.\\ Les événements sont classés par score décroissant, afin de faire apparaître en priorité ceux qui présentent le plus d'indices suspects.\\ \\
+
+Pour chaque événement, le rapport présente les informations suivantes :
+
+	\begin{itemize}
+  		\item \textbf{\texttt{pids} :} liste des PID associés à l'événement 
+  		\item \textbf{\texttt{process} :} nom  du processus concerné 
+  		\item \textbf{\texttt{score} :} score  calculé à partir des différentes détections 
+  		\item \textbf{\texttt{level} :} niveau de priorité associé au score 
+  		\item \textbf{\texttt{reasons} :} liste des raisons ayant contribué à la détection.
+	\end{itemize}
+Le rapport final est affiché sur le terminal et également stocké en format JSON dans \\ \texttt{out/report.json}.
+
+	\section{Création second dump RAM}
+
+	
+	
+	\section{Tests et résultats}\label{chap:tests}
+
+L'outil a été testé avec une seule exécution portant sur deux dumps
+mémoire distincts : le premier est analysé par les détecteurs de noms, de
+chemins et de ports, le second par le détecteur de buffer overflow.
+La figure~\ref{fig:terminal} présente le résultat affiché dans le terminal.
+
+	\begin{figure}[h]
+  		\centering
+  		\includegraphics[width=\textwidth]{img/terminal.png}
+  		\caption{Rapport final affiché dans le terminal}\label{fig:terminal}
 	\end{figure}
-	
-	
-	\subsection{Autre}
-	
+
+	\paragraph{Premier dump.} L'outil retrouve  le processus \texttt{nettstat} et son port UDP, identifiés lors de l'analyse manuelle (section~\ref{chap:contexte}).Il le classe en tête du rapport, et l'arbre conservé dans \texttt{suspicious\_proc.json} permet de remonter jusqu'à \texttt{cron},à l'origine de son lancement. L'outil met également en évidence \texttt{youtube\_downloader.elf},exécuté avec \texttt{sudo} par un chemin relatif, et oriente l'analyste vers l'historique Bash pour compléter l'examen.
+
+	\paragraph{Second dump.} L'outil isole le processus de PID 2810, qui cumule une région exécutable dans sa pile et un argument anormalement long. Ces deux indices concordants sont caractéristiques d'une exploitation par buffer overflow et désignent clairement ce processus comme la cible à analyser.
+
+	\paragraph{Bilan.} Sur les deux dumps, l'outil fait ressortir les processus  dans un rapport court et hiérarchisé, ce qui répond à l'objectif de notre  projet : faciliter le tri pour l'analyste.
+
+	\section{Limites et perspectives}\label{chap:limites}
+	\subsection{Pistes d'amélioration}
+	Nous avons conscience que l'outil peut être amélioré sur plusieurs points.Les chemins d'analyse sont pour cette version écrits en dur dans le code , les regrouper dans un fichier de configuration dédié rendrait l'outil plus flexible et ne contraint pas l'analyste à suivre notre convention de nommage ou les chemin prévus pour nos fichiers d'entrée JSON.
+Par ailleurs, sur des dumps beaucoup plus concluant , le rapport pourrait être enrichi en ajoutant un indice de classification issue de la matrice MITRE ATT\&CK , référentiel de base en Cybersécurité.
+
+	\section{Bilan}\label{chap:bilan}
+	\subsection{Difficultés rencontrées}
+
+	\paragraph{Manque de ressources.} L'un des principaux défis auxquels nous avons été confrontées est le manque accru de dumps mémoire exploitables.Au début du projet,les dumps récents trouvés dans divers challenges étaient pour la plupart des images Windows.Or,concevoir un outil d'analyse pour Windows demandait une maîtrise de ce système que nous n'avions pas à ce stade.Les dumps Linux que nous avons trouvés étaient quant à eux anciens et ne pouvaient être analysés qu'avec Volatility~2 qui est beaucoup plus lent que Volatility~3 . \\
+Pour les versions de Linux plus récentes,Volatility~3 exige le fichier de symboles correspondant exactement au noyau du dump.Ces fichiers ne sont pas toujours disponibles, et lorsqu'ils manquent,il faut tenter de les recréer: installer sur une machine virtuelle la même distribution et la même version du noyau, mais cela reste lourd en temps et en espace disque.Cette contrainte a écarté plusieurs dumps pourtant plus récents.\\ \\
+Produire notre propre dump aurait nécessité également de créer une machine virtuelle que nous aurions volontairement attaquée. Faute d'espace de stockage suffisant, cette piste n'a pas abouti dans un premier temps. Nous avons finalement travaillé avec un lab Linux récent (Ubuntu,noyau 6.5.0-41),compatible avec Volatility~3, puis avec un second dump pour le buffer overflow.
+
 	\section{Conclusion}
-	Nous sommes concentrées sur deux attaques précises. D'abord les attaques à porte dérobées, en partant d'un dump d'une mémoire RAM infectée, puis en trouvant manuellement les traces de l'attaque et ensuite en développant un programme permettant de trouver les traces sans notre intervention. Idem pour la détection de buffer overflow avec exception du dump de RAM qui aura été générée de manière artificielle dans un but de test. Notre outil peut donc trouver les traces de ces deux types d'attaque et classer leurs traces par ordre de priorité. Ceci conclus notre projet de premier semestre.
+Nous sommes concentrées sur deux attaques précises. D'abord les attaques à porte dérobées, en partant d'un dump d'une mémoire RAM infectée, puis en trouvant manuellement les traces de l'attaque et ensuite en développant un programme permettant de trouver les traces sans notre intervention. Idem pour la détection de buffer overflow avec exception du dump de RAM qui aura été générée de manière artificielle dans un but de test. Notre outil peut donc trouver les traces de ces deux types d'attaque et classer leurs traces par ordre de priorité. Ceci conclus notre projet de premier semestre.
 
 \newpage
-\begin{thebibliography}{9}
-  \bibitem{exploiting_buffer_overflow} 
+	\begin{thebibliography}{9}
+  		\bibitem{exploiting_buffer_overflow} 
   Delta, \emph{Exploiting Buffer Overflows}, Medium, 2025. 
-  \href{https://medium.com/@delta_core/exploiting-buffer-overflow-a-detailed-professional-guid-80a224f76a2b}{Buffer overflow explication}.
+  		\href{https://medium.com/@delta_core/exploiting-buffer-overflow-a-detailed-professional-guid-80a224f76a2b}{Buffer overflow explication}.
   
-  \bibitem{more_on_buffer_overflow}
+  		\bibitem{more_on_buffer_overflow}
   Raj Chandel, \emph{A Beginner's Guide to Buffer Overflow}, Hacking Articles, 2021.
-  \href{https://www.hackingarticles.in/a-beginners-guide-to-buffer-overflow/}{Plus d'explications}.
+  		\href{https://www.hackingarticles.in/a-beginners-guide-to-buffer-overflow/}{Explications buffer overflow}.
   
-  \bibitem{vm}
+  		\bibitem{vm}
   Auteur, \emph{nom ressource}, site/maison d'édition, date.
-  \href{}{lien cliquable}.
+  		\href{}{lien cliquable}.
   
 \end{thebibliography}
-
+	
+		
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+		%\begin{figure}[h!]
+		%	\centering
+    		%	\includegraphics[width=0.9\linewidth]{img/malfind.png}
+  		%	\caption{linux.malware.malfind.Malfind détails}
+  		%	\label{fig:malfind}
+		%\end{figure}
+		
+	
 \end{document}
