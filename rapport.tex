@@ -16,7 +16,10 @@
 \DeclareCaptionLabelFormat{nolabel}{}
 \captionsetup[lstlisting]{labelformat=nolabel, labelsep=none}
 \lstset{basicstyle=\ttfamily\small\mdseries,linewidth=\linewidth,breaklines=true,escapeinside={(*}{*)},}
-
+\lstset{
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1
+           {à}{{\`a}}1 {ç}{{\c c}}1
+}
 \usepackage{hyperref}
 
 
@@ -62,9 +65,9 @@
 
 \title{
     \vspace{1cm}
-    \includegraphics[width=0.35\textwidth]{./unicaen.jpg}
+    \includegraphics[width=0.35\textwidth]{img/unicaen.jpg}
     \hspace{1cm}
-    \includegraphics[width=0.20\textwidth]{./ensi.png} \\
+    \includegraphics[width=0.20\textwidth]{img/ensi.png} \\
     \vspace{3cm}
     \textbf{\huge projet d'analyse forensique de la mémoire vive }\\
     \large Unité d'enseignement : Hacking éthique\\
@@ -91,9 +94,9 @@
 
 \subsection{Contexte du projet}
 
-Ce document présente le travail réalisé dans le cadre du projet de l'UE Hacking éthique du Master 1 Cybersécurité. Nous avons choisi de nous intéresser à la mémoire vive (RAM) et aux traces d'activité qu'elle conserve, et que l'on peut récupérer lors d'une acquisition mémoire à des fins d'analyse.
+Ce document présente le travail réalisé dans le cadre du projet de l'UE Hacking éthique du Master 1 Cybersécurité. Nous avons choisi de nous intéresser à la mémoire vive (RAM) et aux traces d'activité qu'elle conserve,et que l'on peut récupérer lors d'une acquisition mémoire à des fins d'analyse.
 
-L'objectif du projet est de concevoir un outil d'analyse de dumps mémoire qui détecte les traces laissées par la mise en place d'une attaque et les regroupe dans un rapport unique. Afin de faciliter le travail de l'analyste, l'outil propose également un système de classification : chaque trace est évaluée selon son niveau de priorité, des indices nécessitant une attention immédiate jusqu'aux plus secondaires.
+L'objectif du projet est de concevoir un outil d'analyse de dumps mémoire qui détecte les traces laissées par la mise en place d'une attaque et les regroupe dans un rapport unique. Afin de faciliter le travail d'un analyste, l'outil propose également un système de classification : chaque trace est évaluée selon son niveau de priorité, des indices nécessitant une attention immédiate jusqu'aux plus secondaires.
 
 
 \subsection{Plan du rapport}
@@ -111,8 +114,8 @@ L'objectif du projet est de concevoir un outil d'analyse de dumps mémoire qui d
   (\texttt{levenshtein.py}) et des chemins d'exécution suspects
   (\texttt{checkPath.py}).
 \end{itemize}
-Le reste du projet a été réalisé en commun : l'analyse des dumps, la
-corrélation et le scoring, les tests et la rédaction du rapport.
+Le reste du projet a été réalisé en commun : l'analyse des dumps,la
+corrélation et le scoring,les tests et la rédaction du rapport.
 
 \subsection{Utilisation de Git}
 
@@ -120,7 +123,7 @@ Afin de travailler en binôme et de suivre l'avancement du projet, nous avons ve
 
 \subsection{Planning}
 
-Le projet s'est déroulé d'octobre à décembre. Le travail a été découpé en phases hebdomadaires, avec un point par mail à l'enseignant à la fin de chaque période, ce qui nous a permis de valider ou de réorienter nos choix.
+Le projet s'est déroulé au cours du mois d'octobre et décembre.Le travail a été découpé en phases hebdomadaires, avec un point par mail à l'enseignant à la fin de chaque période, ce qui nous a permis de valider ou de réorienter nos choix.
 
 \begin{table}[H]
 \centering
@@ -133,11 +136,11 @@ Le projet s'est déroulé d'octobre à décembre. Le travail a été découpé e
 \hline
 12 -- 16 oct. & Prise en main de Volatility 3, étude d'un dump compromis (lab 13Cubed, Ubuntu, noyau 6.5.0-41), enregistrement des sorties des plugins en JSON. & Abandon des logs : concentration sur la recherche de traces dans un dump de RAM \\
 \hline
-19 -- 23 oct. & Premier détecteur : recherche de noms de processus proches de commandes Linux (distance de Levenshtein), puis analyse des ports utilisés par les processus suspects. & Restructuration du projet \\
+19 -- 23 oct. & Premier détecteur : recherche de noms de processus proches de commandes Linux (distance de Levenshtein),puis analyse des ports utilisés par les processus suspects. & Restructuration du projet \\
 \hline
-26 -- 30 oct. & Architecture plus structurée, nettoyage des sorties JSON, détection des exécutions hors chemins système. & Ajout d'une nouvelle attaque en décembre \\
+26 -- 30 oct. & Architecture plus structurée,nettoyage des sorties JSON, détection des exécutions hors chemins système. & Ajout d'une nouvelle attaque en décembre \\
 \hline
-30 nov. -- 11 déc. & Détection du buffer overflow, standardisation du code, création de mémoire infectée pour les tests, corrélation et scoring, rédaction du rapport. & Travail en binôme, sans répartition hebdomadaire \\
+30 nov. -- 11 déc. & Détection du buffer overflow,Uniformisation du code, création de mémoire infectée pour les tests,corrélation et scoring, rédaction du rapport. & Travail en binôme, sans répartition hebdomadaire \\
 \hline
 \end{tabularx}
 \caption{Planning du projet.}
@@ -155,7 +158,7 @@ La figure~\ref{fig:cron} montre le contenu du crontab récupéré dans le page c
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=1.2\textwidth]{img/cron.png}
+  \includegraphics[width=1.2\textwidth]{cron.png}
   \caption{Tâche planifiée installée avec \texttt{crontab} .}
   \label{fig:cron}
 \end{figure}
@@ -177,7 +180,7 @@ Volatility~3 est un framework open source d'analyse de mémoire vive. Pour inter
 \hline
 \texttt{linux.sockstat} & Sockets ouvertes par processus & vPort \\
 \hline
-\texttt{linux.malfind} & Régions mémoire suspectes (exécutables, non rattachées à un fichier) & Buffer overflow \\
+\texttt{linux.malfind} & Régions mémoire suspectes (exécutables non rattachées à un fichier) & Buffer overflow \\
 \hline
 \texttt{linux.pscallstack} & Pile d'appels noyau des processus & Buffer Overflow \\
 \hline
@@ -189,12 +192,11 @@ Volatility~3 est un framework open source d'analyse de mémoire vive. Pour inter
 
 \subsection{Techniques d'attaque visées}
 
-Une analyse de mémoire ne permet pas, à elle seule, d'affirmer qu'une attaque a eu lieu : elle met en évidence des traces compatibles avec certains comportements, que l'analyste doit ensuite confirmer.L'outil produit donc des indices à examiner, et non un verdict.
+Une analyse de mémoire ne permet pas,à elle seule, d'affirmer qu'une attaque a eu lieu : elle met en évidence des traces compatibles avec certains comportements, que l'analyste doit ensuite confirmer.L'outil met en avant des pistes à étudier sans pour autant conclure à une attaque. 
 
 \paragraph{Mise en place d'une porte dérobée avec persistance.} Le premier dump présente un ensemble d'indices compatibles avec ce type de comportement : une tâche cron exécutant à chaque heure pleine un programme au nom proche de \texttt{netstat},et une socket UDP liée à toutes les interfaces par le processus correspondant.Ces traces évoquent une persistance par tâche planifiée\textbf{ (technique T1053.003,\emph{Scheduled Task/Job : Cron})} et un détournement de nom d'outil légitime\textbf{(T1036, \emph{Masquerading})}.Le dump ne permet pas de connaître le rôle exact du programme : seule l'analyse de son binaire le permettrait.
 
-\paragraph{Buffer overflow.} Le second dump contient une région mémoire exécutable située dans la pile d'un processus, signalée par \texttt{malfind}.Cette configuration est inhabituelle ,car la pile contient normalement des données et non du code,et elle est compatible avec l'exécution d'un code injecté après un dépassement de tampon. Elle peut toutefois avoir d'autres origines, et la présence d'une région exécutable ne suffit pas à prouver un débordement.
-
+\paragraph{Buffer overflow.} Le second dump contient une région mémoire exécutable située dans la pile d'un processus, signalée par \texttt{malfind}.Cette configuration est inhabituelle ,car la pile contient normalement des données et non du code,et elle est compatible avec l'exécution d'un code injecté après un dépassement de tampon.
 \section{Architecture de l'outil}
 \label{chap:architecture}
 
@@ -205,10 +207,10 @@ L’organisation des fichiers du projet est détaillée dans la figure~\ref{fig:
 \begin{lstlisting}[language={}]
 projet/
 |-- main.py              # point d'entrée
-|-- checkup/
-|   |-- config.py        
+|-- checkup/              
+|   |-- config.py        #fichier des configurations
 |   |-- levenshtein.py   # vérifie les noms de processus usurpés
-|   |-- checkPath.py     # vérifié les chemins d'éxecution suspects
+|   |-- checkPath.py     # vérifie les chemins d'éxecution suspects
 |   |-- sOverflow.py     # vérification buffer overflow
 |   |-- vPort.py         # récupère les ports et sockets
 |   `-- correlation.py   # scoring et rapport final
@@ -237,8 +239,8 @@ plugin. Par exemple, pour \texttt{linux.psaux} :
 vol -s /content/symbols -f <dump> -r json linux.psaux > ressources/out/linux_psaux.json
 \end{lstlisting}
 
-Le fichier obtenu contient une liste d'objets JSON, un par processus,qui
-indiquent notamment son PID, le PID de son parent (PPID), son nom et ses
+Le fichier obtenu , un par processus,
+indique notamment son PID, le PID de son parent (PPID), son nom et ses
 arguments de lancement.
 Chaque détecteur enregistre ses résultats dans son propre fichier JSON, et leurs
 formats diffèrent.Ce choix est volontaire et permet à l'analyste de pouvoir consulter plus en détail les résultats de chaque detecteur séparément.
@@ -278,13 +280,15 @@ $(n+1)\times(m+1)$ où $n$ et $m$ sont les longueurs des deux noms.
 
 \paragraph{Liste de références}:Chaque processus présent dans le fichier \textbf{ressources/out/linux.pstree.json} est comparé à une liste de processus considérés comme légitimes. Sous Linux, le nom d'un processus est limité à 15 caractères dans le champ COMM.Ainsi,certains processus comme gnome-session-binary apparaît sous la forme tronquée gnome-session-b.
 
-\paragraph{Seuil de détection.} Un processus est signalé si une de ses distances calculées depasse un seuil fixé.Le
+\paragraph{Seuil de détection.} Un processus est signalé si une de ses distances calculées est inférieure ou égale un seuil fixé.Le
 seuil dépend de la longueur du nom : il vaut 1 pour les noms de 4 caractères ou
 moins, et 2 au-delà. Les noms courts (\texttt{ls}, \texttt{ps}, \texttt{sh},
 \texttt{ss}) sont en effet très proches les uns des autres, et un seuil de 2
 produirait de nombreux faux positifs.
 
-\paragraph{Parcours de l'arbre des processus.} Le détecteur prend en entrée le résultat de l'analyse linux.pstree, qui représente les processus sous la forme d'un arbre hiérarchique. Il parcourt cet arbre de manière récursive, en excluant le processus de PID 2 (kthreadd) ainsi que l'ensemble de ses descendants. En effet, kthreadd est un thread du noyau chargé de créer et de gérer les threads du noyau Linux.Ces derniers ne correspondent pas à des programmes utilisateur classiques et ne sont donc pas concernés par la détection d'usurpation de noms de processus utilisateur.
+\paragraph{Parcours de l'arbre des processus.} Le détecteur prend en entrée le résultat de l'analyse linux.pstree, qui représente les processus sous la forme d'un arbre hiérarchique. Il parcourt cet arbre de manière récursive, en excluant le processus de PID 2 (kthreadd) ainsi que l'ensemble de ses descendants. En effet,ce processus est le parent des threads du noyau, des
+tâches internes à Linux qui ne correspondent à aucun programme utilisateur.
+Les inclure risquerait de produire des faux positifs
 
 \paragraph{Résultats.} Le détecteur produit deux fichiers. Le premier,
 \texttt{suspicious\_proc.json}, conserve l'arborescence entière contenant le processus suspect cela permet de retrouver le contexte pour un analyste. Le second, \texttt{findings.json}, contient uniquement les processus
@@ -443,7 +447,7 @@ La figure~\ref{fig:terminal} présente le résultat affiché dans le terminal.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{img/terminal.png}
+  \includegraphics[width=\textwidth]{terminal.png}
   \caption{Rapport final affiché dans le terminal}
   \label{fig:terminal}
 \end{figure}
@@ -464,20 +468,28 @@ overflow et désignent clairement ce processus comme la cible à analyser.
 
 \paragraph{Bilan.} Sur les deux dumps, l'outil fait ressortir les processus
  dans un rapport court et hiérarchisé, ce qui répond à l'objectif
-du projet : faciliter le tri pour l'analyste.
+de notre  projet : faciliter le tri pour l'analyste.
 \section{Limites et perspectives}
 \label{chap:limites}
 
-\subsection{Limites de l'outil}
 
 \subsection{Pistes d'amélioration}
+
+
+Nous avons conscience que l'outil peut être amélioré sur plusieurs points.Les chemins d'analyse sont pour cette version écrits en dur dans le code , les regrouper dans un fichier de configuration dédié rendrait l'outil plus flexible et ne contraint pas l'analyste à suivre notre convention de nommage ou les chemin prévus pour nos fichiers d'entrée JSON.
+Par ailleurs, sur des dumps beaucoup plus concluant , le rapport pourrait être enrichi en ajoutant un indice de classification issue de la matrice MITRE ATT\&CK , référentiel de base en Cybersécurité.
+
+
 
 \section{Bilan}
 \label{chap:bilan}
 
 \subsection{Difficultés rencontrées}
 
+\paragraph{Manque de ressources.} L'un des principaux défis auxquels nous avons été confrontées est le manque accru de dumps mémoire exploitables.Au début du projet,les dumps récents trouvés dans divers challenges étaient pour la plupart des images Windows.Or,concevoir un outil d'analyse pour Windows demandait une maîtrise de ce système que nous n'avions pas à ce stade.Les dumps Linux que nous avons trouvés étaient quant à eux anciens et ne pouvaient être analysés qu'avec Volatility~2 qui est beaucoup plus lent que Volatility~3 .
+Pour les versions de Linux plus récentes,Volatility~3 exige le fichier de symboles correspondant exactement au noyau du dump.Ces fichiers ne sont pas toujours disponibles, et lorsqu'ils manquent,il faut tenter de les recréer: installer sur une machine virtuelle la même distribution et la même version du noyau, mais cela reste lourd en temps et en espace disque.Cette contrainte a écarté plusieurs dumps pourtant plus récents.
 
+Produire notre propre dump aurait nécessité également de créer une machine virtuelle que nous aurions volontairement attaquée. Faute d'espace de stockage suffisant, cette piste n'a pas abouti dans un premier temps. Nous avons finalement travaillé avec un lab Linux récent (Ubuntu,noyau 6.5.0-41),compatible avec Volatility~3, puis avec un second dump pour le buffer overflow.
 
 \section{Conclusion}
 
