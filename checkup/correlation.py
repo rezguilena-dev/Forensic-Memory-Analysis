@@ -130,6 +130,8 @@ def get_process(info):
         return info["Levenshtein"][0]["COMM"]
     if info["CheckPath"]:
         return info["CheckPath"][0]["ARGS"]
+    if info["BufferOverflow"]:
+        return info["BufferOverflow"][0]["COMM"]
     return None
 
 def display_report(lines):
