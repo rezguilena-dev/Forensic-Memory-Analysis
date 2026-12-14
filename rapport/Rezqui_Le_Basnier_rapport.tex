@@ -139,7 +139,29 @@ Avant de commencer le développement l'outil, nous avons analysé manuellement u
 
 
 	\subsection{Volatility et plugins utilisés}
-Volatility~3 est un framework open source d'analyse de mémoire vive en python. Pour interpréter un dump de RAM sous Linux, il nécessite la table des symboles du noyau correspondant : nous avons identifié la version du noyau avec le plugin \texttt{banners.Banners}, puis téléchargé le fichier de symboles associé. Les sorties des plugins sont exportées au format JSON grâce à l'option \texttt{-r} de Volatility et constituent l'entrée de notre outil.
+Volatility~3 est un framework open source d'analyse de mémoire vive en python. Pour interpréter un dump de RAM sous Linux, il nécessite la table des symboles du noyau correspondant : nous avons identifié la version du noyau avec le plugin \texttt{banners.Banners}, puis téléchargé le fichier de symboles associé. 
+	\begin{figure}[h!]
+		\centering
+    		\includegraphics[width=1\linewidth]{img/VolatilityDetails.png}
+  		\caption{Volatility3}
+  		\label{fig:volatility}
+	\end{figure}
+
+Les sorties des plugins sont exportées au format JSON grâce à l'option \texttt{-r} de Volatility et constituent l'entrée de notre outil.
+
+	\begin{figure}[h!]
+		\centering
+    		\includegraphics[width=1\linewidth]{img/choice1.png}
+  		\caption{Option 1}
+  		\label{fig:choix1}
+	\end{figure}
+	
+	\begin{figure}[h!]
+		\centering
+    		\includegraphics[width=1\linewidth]{img/choice2.png}
+  		\caption{Option 2}
+  		\label{fig:choix2}
+	\end{figure}
 	
 	
 	\begin{table}[h]
@@ -294,8 +316,7 @@ attribuer un score à chaque événement et produire le rapport final.
 
 	\subsection{Regroupement des résultats par PID}
 Les résultats produits par les différents détecteurs sont récupérés à partir de leurs fichiers JSON respectifs. Ils sont ensuite regroupés par PID afin d'associer à chaque processus les différentes alertes le concernant, notamment celles liées aux noms de processus usurpés, aux chemins d'exécution suspects et aux dépassements de tampon(buffer overflow) ainsi que les informations concernant ses ports .
-La
-figure~\ref{lst:regroupement} illustre la structure obtenue.
+La figure~\ref{lst:regroupement} illustre la structure obtenue.
 
 	\begin{figure}[h]
 		\begin{lstlisting}[language={python}]
@@ -381,9 +402,62 @@ Pour chaque événement, le rapport présente les informations suivantes :
 	\end{itemize}
 Le rapport final est affiché sur le terminal et également stocké en format JSON dans \\ \texttt{out/report.json}.
 
-	\section{Création second dump RAM}
-
+	\section{Mise en place de la VM et réalisation du second dump RAM}\label{chap:vm}
+Il ne nous a pas été possible de trouver un dump RAM contenant une attaque par buffer overflow. Les seuls existants étant sous windows, comme nous avons décidé de nous concentrer sur le système linux il nous a donc fallu trouver une autre solution. La solution choisie a été de créer notre propre dump d'une RAM corrompue à partir d'une machine virtuelle.
 	
+	\subsection{Pré-requis}
+	\paragraph{Distribution.} La distribution choisie cette fois pour la machine est la distribution \texttt{Debian 13 Trixie}. Premièrement parce que des difficultés ont étés rencontrées avec les distributions de Ubuntu dont nous avions accès au table de symboles. De plus L'environnement choisi pour créer la machine virtuelle est l'hyperviseur \texttt{Virtualbox}. 
+	
+	\paragraph{Récupération de la table des symboles.} Pour pouvoir utiliser Volatility3 sur le dump RAM de la machine virtuelle nous avons besoin du fichier des symboles du noyau linux de la distribution. Nous avons utilisé l'outil dwarf2json pour récupérer la table des symboles. L'outil nécessite l'installation du compilateur GO sur la machine. \\ \\ D'abord, installer le package de debug correspondant à la distribution avec la commande \texttt{sudo apt install linux-image-\$(uname -r)-dbg}, où \texttt{\$(uname -r)} permet de récupérer grâce au terminal la version du noyau. \\ Ensuite appeler dwarf2json et rediriger sa sortie vers un fichier au format \texttt{.json.xz} avec la commande \texttt{./dwarf2json linux --elf /usr/lib/debug/boot/vmlinux-\$(uname -r) | xz -c > debian13-\$(uname -r).json.xz} . Volatility3 accepte le fichier de symboles tel quel sans besoin de décompresser. \\ Enfin placer le fichier dans le répertoire \texttt{volatility3/symbols/linux} qui se trouve dans le répertoire dédié aux librairies python sur la machine qui procèdera à l'examen du dump RAM.
+	
+	\paragraph{LiME.} Sous une distribution linux, pour récupérer un dump de RAM, il faut passer par LiME. La commande \texttt{sudo /sbin/insmod ./lime-\$(uname -r).ko path=tcp:4444 \\format=lime} permet de récupérer le dump RAM de la machine infectée et de l'envoyer grâce à tcp à la machine qui fera l'évaluation. \\ Du côté de la machine qui va récupérer le dump RAM, la commande \texttt{ncat ip\_machine\_infectée 4444 > dump\_ram.lime} sera exécutée. A noter que dans notre cas il faut que la machine virtuelle soit capable de communiquer avec la machine hôte ce qui nécessite de passer la configuration réseau de la machine virtuelle en \texttt{Bridged} ou \texttt{Host-only}.
+	
+	\paragraph{Programme vulnérable.} Un simple programme en langage C nous servira de point d'entrée. Voici le code du programme en question à la figure~\ref{lst:prgC}. C'est un simple programme qui quand le nombre d'argument de lancement est supérieur à 1 copie l'entièreté de l'argument suivant le nom de l'exécutable dans le buffer \texttt{buf[32]} sans effectuer de vérification. La fonction \texttt{pause()} permet que l'overflow soit visible pendant la capture du dump RAM par l'outil LiME. 
+
+	\begin{figure}[h]	
+		\begin{lstlisting}[language={c}]
+#include <string.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+void overflow(char *input){
+	char buf[32];
+	strcpy(buf,input);
+	pause();
+}
+
+int main(int argc, char **argv){
+	if(argc > 1){
+		overflow(argv[1]);
+	}
+	
+	return EXIT_SUCCES;
+}
+		\end{lstlisting}
+		\caption{Code programme vulnérable}\label{lst:prgC}
+	\end{figure}
+	
+	\subsection{Création du dump RAM}
+	\paragraph{Mise en place et exécution.} Une machine virtuelle rudimentaire a été mise en place contenant la même distribution que la table de symboles récupérée précédemment avec dwarf2json. Cette machine contient :
+	\begin{itemize}
+		\item Le port 4444 ouvert en tcp
+		\item L'outil LiME
+		\item Python 3
+		\item Le programme vulnérable
+		\item Un utilisateur dans la liste des sudoers
+	\end{itemize}
+	
+Il n'est pas nécessaire d'installer le compilateur \texttt{gcc} puisqu'il est nativement disponible sur la distribution \texttt{Debian 12 Trixie}. \\ \\ Les étapes suivantes ont été réalisées dans cet ordre :
+	\begin{enumerate}
+		\item Configuration réseau de la VM en \texttt{Bridged} ou \texttt{Host-only}
+		\item Récupérer l'ip de la VM avec \texttt{ip \-4 addr}
+		\item Compiler le programme vulnérable avec \texttt{gcc -fno-stack-protector -z execstack program\_vuln.c -o program\_vuln}
+		\item Lancer le programme vulnérable avec pour second argument \texttt{\$(python3 -c \\'print("A"*100)')} en arrière plan (\texttt{\&})
+		\item Lancer sur la VM la commande : \texttt{sudo /sbin/insmod ./lime-\$(uname -r).ko path=tcp:4444 format=lime}
+		\item Lancer sur la machine hôte la commande : \texttt{ncat ip\_machine\_infectée 4444 > dump\_ram.lime}
+	\end{enumerate}
+	
+A l'issue de ses étapes nous avons récupérer un fichier \texttt{dump\_ram.lime} qui contient le dump RAM de notre VM. Nous avions précédemment récupéré le fichier de symboles du noyau, nous pouvons maintenant utiliser Volatility3 sur notre dump RAM nouvellement créer. A noter que nous avons choisi de ne pas exploiter l'overflow que nous avons créé. \\ \\ Les options : \texttt{-fno-stack-protector -z execstack} de \texttt{gcc} permettent de compiler le programme sans les protections sur le stack et ont été utilisé dans un but de test.
 	
 	\section{Tests et résultats}\label{chap:tests}
 
@@ -417,38 +491,40 @@ Pour les versions de Linux plus récentes,Volatility~3 exige le fichier de symbo
 Produire notre propre dump aurait nécessité également de créer une machine virtuelle que nous aurions volontairement attaquée. Faute d'espace de stockage suffisant, cette piste n'a pas abouti dans un premier temps. Nous avons finalement travaillé avec un lab Linux récent (Ubuntu,noyau 6.5.0-41),compatible avec Volatility~3, puis avec un second dump pour le buffer overflow.
 
 	\section{Conclusion}
-Nous sommes concentrées sur deux attaques précises. D'abord les attaques à porte dérobées, en partant d'un dump d'une mémoire RAM infectée, puis en trouvant manuellement les traces de l'attaque et ensuite en développant un programme permettant de trouver les traces sans notre intervention. Idem pour la détection de buffer overflow avec exception du dump de RAM qui aura été générée de manière artificielle dans un but de test. Notre outil peut donc trouver les traces de ces deux types d'attaque et classer leurs traces par ordre de priorité. Ceci conclus notre projet de premier semestre.
+Nous nous sommes concentrées sur deux attaques précises. D'abord les attaques à porte dérobées, en partant d'un dump d'une mémoire RAM infectée, puis en trouvant manuellement les traces de l'attaque et ensuite en développant un programme permettant de trouver les traces sans notre intervention. Idem pour la détection de buffer overflow avec exception du dump de RAM qui aura été générée de manière artificielle dans un but de test. Notre outil peut donc trouver les traces de ces deux types d'attaque et classer leurs traces par ordre de priorité. Ceci conclus notre projet de premier semestre.
 
 \newpage
+	\section{Bibliographie}
 	\begin{thebibliography}{9}
   		\bibitem{exploiting_buffer_overflow} 
   Delta, \emph{Exploiting Buffer Overflows}, Medium, 2025. 
-  		\href{https://medium.com/@delta_core/exploiting-buffer-overflow-a-detailed-professional-guid-80a224f76a2b}{Buffer overflow explication}.
+  		\href{https://medium.com/@delta_core/exploiting-buffer-overflow-a-detailed-professional-guid-80a224f76a2b}{\\Explication buffer overflow 1}.
   
   		\bibitem{more_on_buffer_overflow}
   Raj Chandel, \emph{A Beginner's Guide to Buffer Overflow}, Hacking Articles, 2021.
-  		\href{https://www.hackingarticles.in/a-beginners-guide-to-buffer-overflow/}{Explications buffer overflow}.
+  		\href{https://www.hackingarticles.in/a-beginners-guide-to-buffer-overflow/}{\\Explications buffer overflow 2}.
+  		
+  		\bibitem{VM}
+  Bundymania, \emph{Installing vm linux}, Reddit, 2021.
+  		\href{https://www.reddit.com/r/linux4noobs/s/3AmBK4wHNW}{\\Création VM}.
   
-  		\bibitem{vm}
-  Auteur, \emph{nom ressource}, site/maison d'édition, date.
-  		\href{}{lien cliquable}.
+  		\bibitem{dwarf2json}
+  Volatilityfoundation, \emph{dwarf2json}, Github, 2024.
+  		\href{https://github.com/volatilityfoundation/dwarf2json}{\\dwarf2json readme}.
+  		\bibitem{LiMe}
+  Jtsylve, \emph{LiME - Linux Memory Extractor}, Github, 2026.
+  		\href{https://github.com/jtsylve/LiME}{\\LiMe readme}.
   
+		\bibitem{vm}
+  GCC, \emph{GCC’s command-line options}, GCC.GNU.
+  		\href{https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html#index-fno-stack-protector}{\\Option gcc : fno-stack-protector}.
+  		
+  		%\bibitem{vm}
+  %Auteur, \emph{nom ressource}, site/maison d'édition, date.
+  		%\href{}{\\lien cliquable}.  		
+
 \end{thebibliography}
-	
 		
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
 		%\begin{figure}[h!]
 		%	\centering
     		%	\includegraphics[width=0.9\linewidth]{img/malfind.png}
