@@ -34,14 +34,16 @@ def getFromCallstack(PID:int):
                 
 
 def writeAll(keyMalfind):
-  with open(f"out/bo/malfind_{keyMalfind}_info.json","w") as f :
-    json.dump(remMalfind,f,ensure_ascii=False,indent=2)
-  with open(f"out/bo/processus_argv_{keyMalfind}_info.json", "w") as f2 :
-    json.dump(remPsaux,f2,ensure_ascii=False,indent=2)
-  with open(f"out/bo/callstack_{keyMalfind}_info.json", "w") as f3 :
-      json.dump(remCallStack,f3,ensure_ascii=False,indent=2)
+    #Réécrit les trace trouvées dans des fichiers avec le PID du processus affilié 
+    with open(f"out/bo/malfind_{keyMalfind}_info.json","w") as f :
+        json.dump(remMalfind,f,ensure_ascii=False,indent=2)
+    with open(f"out/bo/processus_argv_{keyMalfind}_info.json", "w") as f2 :
+        json.dump(remPsaux,f2,ensure_ascii=False,indent=2)
+    with open(f"out/bo/callstack_{keyMalfind}_info.json", "w") as f3 :
+        json.dump(remCallStack,f3,ensure_ascii=False,indent=2)
     
 def makeFormat(rem2key:int):
+    #Formate les traces trouvées pour le résumé
     pid = rem2key
     args = remPsaux[rem2key]['ARGS']
     com = remPsaux[rem2key]['COMM']
@@ -63,6 +65,7 @@ def makeFormat(rem2key:int):
     fRem.append({"PID" : pid,"PPID" : remPsaux[rem2key]['PPID'], "ARGS" : args, "COMM" : com, "Callstack" : len(remCallStack.keys()), "children" : children, "reason" : reason})    
 
 def writefindings():
+    #Ecrit un résumé des traces trouvées dans un fichier 'finding.json'
     with open(f"out/bo/finding.json","w") as f:
         json.dump(fRem,f,ensure_ascii=False,indent=2)
     
@@ -77,7 +80,7 @@ def getPsAux(PID:int):
             i += 1
             
 def superFunction():
-    #Lance les vérifications
+    #Lance les vérifications pour le buffer overflow
     if getFromMalfind():
         for c in remMalfind.keys():
             getPsAux(c)

@@ -5,7 +5,9 @@ import argparse
 import os
 from checkup.config import PURPLE,RESET
 from checkup import DETECTORS,verif_port,report
+
 def main():
+  #Lance les vérifications de chaque éléments de DETECTORS
   x= argparse.ArgumentParser(description="Forensic Memory analysis launched ... ")
   x.add_argument("checks",nargs='*',choices=DETECTORS,help="Checks to run(default: all)")
   args = x.parse_args()

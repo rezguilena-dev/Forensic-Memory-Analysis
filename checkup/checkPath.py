@@ -1,3 +1,6 @@
+#!/usr/bin/python3
+import sys
+sys.dont_write_bytecode = True
 
 import json
 import shlex
@@ -9,13 +12,15 @@ systemPath = [
     "/usr/local/bin/", "/usr/local/sbin/"
 ]
 
-
 arguments={"-u","-r","-E"}
+
 def searchProgram(args):
-    #Formats à étudier : 
-    #sudo ./programme
-    #sudo /absolu
-    #sudo options programme 
+    #Recherche les chemmins d'exécution
+    """Formats à étudier : 
+        sudo ./programme
+        sudo /absolu
+        sudo options programme 
+    """
     index=0
     while index < len(args) and os.path.basename(args[index])== "sudo":
         index += 1
@@ -31,25 +36,25 @@ def searchProgram(args):
             return program
     return None
 
-#verifier si c un chemin systeme
 def isSystemPath(program):
-    program =os.path.normpath(program)
+    #Vérifie si program est un chemin système
+    program = os.path.normpath(program)
     for path in systemPath :
         path = os.path.normpath(path) #je retire le / a la fin
         if program == path or program.startswith(path +"/") :
             return True
     return False
 
-
-
 def analyzePsaux(data):
+    #Analyse les chemins d'exécution suspects
     result = []
-    seen =set() #programmes+PID  deja traités le meme programme peut etre lancé par different pid
+    seen = set() #programmes+PID  deja traités le meme programme peut etre lancé par different pid
     stats ={
         "total":len(data),
         "analyzed" : 0,
         "suspected" :0,
     }
+    
     for proc in data:
         line = proc.get("ARGS", "")
         if not line:
@@ -91,14 +96,13 @@ def analyzePsaux(data):
                     "type" :"relative",
                     "reason": "Relative path requiring verification in Bash history"
                 })
-    stats["suspected"]=len(result)                   
-    return result,stats
+    stats["suspected"] = len(result)                   
+    return result, stats
 
 def executePath():
+    #Exécute les vérifications sur les chemins d'exécution
     with open("ressources/out/linux.psaux.json") as file:
         data = json.load(file)
-    result,stats = analyzePsaux(data)
+    result, stats = analyzePsaux(data)
     with open("./out/psaux/suspicious_path.json", "w") as f:
         json.dump(result,f,indent=4)
-if __name__ == "__main__":
-    executePath()

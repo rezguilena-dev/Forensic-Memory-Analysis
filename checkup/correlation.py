@@ -1,12 +1,16 @@
-import json 
+#!/usr/bin/python3
 import sys
+sys.dont_write_bytecode = True
+
+import json 
 from .config import load_json,WEIGHTS,THRESHOLDS,COLORS,RESET
 
 def count_WEIGHTS(info):
-    score =0
-    reasons=[]
+    #Attribue des poids aux traces récupérées par les detecteurs
+    score = 0
+    reasons = []
     for e in info["Levenshtein"]:
-        if e["distance"]==1 :
+        if e["distance"] == 1 :
             score += WEIGHTS["leven_01"]
             reasons.append(f"similar name to a known process,distance of 1")
 
@@ -32,7 +36,7 @@ def count_WEIGHTS(info):
     cmp =0
     for detect in detectors : 
         if detect : 
-            cmp+=1
+            cmp += 1
     if cmp >= 2 : 
         score += WEIGHTS["multi_report"]
         reasons.append("Detected by multiple checks")
@@ -43,18 +47,18 @@ def count_WEIGHTS(info):
             score += WEIGHTS["port_listening"]
             reasons.append(f"Listening on {element['Proto']} port {element['Source Port']}")
             break
-    return score,reasons
-
+    return score, reasons
 
 def load_data():
+    #Récupère les données trier dans les fichiers json de traitement
     lev_res = load_json("./out/pstree/findings.json")
     paths_res = load_json("./out/psaux/suspicious_path.json")
     ports = load_json("./out/ports/process_Info.json") or {}
     bo_res=load_json("./out/bo/finding.json")
     return lev_res,paths_res,bo_res,ports
 
-#combine les infos receuillies classes par pid
 def combine_results(lev_res,paths_res,bo_res,ports):
+    #Combine les infos receuillies et les classe par pid
     result ={} #stocke le pid et dans quelle verification il apparait
     def verif_dict(pid):
         if pid not in result :
@@ -72,8 +76,9 @@ def combine_results(lev_res,paths_res,bo_res,ports):
         if int(pid) in result :
             result[int(pid)]["vPort"]=val
     return result
-#pr recup ppid 
+
 def get_ppid(info): 
+    #Récupère le ppid d'un processus
     if info["Levenshtein"]:
         return info["Levenshtein"][0]["PPID"]
     elif info["CheckPath"]:
@@ -82,43 +87,45 @@ def get_ppid(info):
         return info["BufferOverflow"][0]["PPID"]
     return None
 
-#gestion de la redondance dun processus et son fils
 def group_results(result):
-    event={}
+    #Gère la redondance d'un processus et son fils
+    event = {}
     for pid,info in result.items():
         if get_ppid(info) not in result : 
-            event[pid]={"pids":[pid],**info}
+            event[pid] = {"pids":[pid],**info}
     for pid,info in result.items():
-        ppid= get_ppid(info)
+        ppid = get_ppid(info)
         if ppid in result:
             event[ppid]["pids"].append(pid)
     return event
 
-#elle prend en entrée les events
 def create_report(events):
-    lines=[]
-    for key,info in events.items():
-        score,reasons=count_WEIGHTS(info)
+    #Génère le rapport, prend en entrée les events
+    lines = []
+    for key, info in events.items():
+        score, reasons = count_WEIGHTS(info)
         lines.append({
-            "pids":info["pids"],
-            "process": get_process(info),
-            "score": score,
-            "level": get_level(score),
-            "reasons": reasons,
+            "pids" : info["pids"],
+            "process" : get_process(info),
+            "score" : score,
+            "level" : get_level(score),
+            "reasons" : reasons,
 
         })
-    lines.sort(key=lambda x: x["score"], reverse=True)
+    lines.sort(key=lambda x : x["score"], reverse=True)
     return lines
 
 
 def get_level(score):
-    for number,state in sorted(THRESHOLDS,reverse=True) : 
-        if score >=number : 
+    #Attribue des niveaux de priorité aux traces
+    for number, state in sorted(THRESHOLDS,reverse=True) : 
+        if score >= number : 
             return state
     return "LOW"
 
 
 def get_process(info):
+    #Récupère le nom ou les arguments d'un processus
     if info["Levenshtein"]:
         return info["Levenshtein"][0]["COMM"]
     if info["CheckPath"]:
@@ -126,6 +133,7 @@ def get_process(info):
     return None
 
 def display_report(lines):
+    #Affiche le rapport dans le terminal
     for line in lines:
         color = COLORS[line["level"]] 
         end = RESET if color else ""
@@ -142,10 +150,8 @@ def display_report(lines):
     print(f"{len(lines)} suspicious events found")
     
 def report():
+    #Ecrit le rapport dans un fichier 'report.json'
     lines = create_report(group_results(combine_results(*load_data())))
     with open("out/report.json","w",encoding="utf-8") as f:
         json.dump(lines,f,indent=4,ensure_ascii=False)
     display_report(lines)
-
-if __name__ == "__main__":
-    report()

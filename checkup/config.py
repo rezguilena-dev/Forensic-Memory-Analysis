@@ -1,4 +1,9 @@
+#!/usr/bin/python3
+import sys
+sys.dont_write_bytecode = True
+
 import json
+
 def load_json(path):
     try:
         with open(path) as f:

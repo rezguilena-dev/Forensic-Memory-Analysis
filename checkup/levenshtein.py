@@ -9,7 +9,7 @@ def levenshtein(a,b):
     n = len(a)
     m = len(b)
 
-    mat=[[0]*(m+1) for _ in range(n+1)]
+    mat = [[0]*(m+1) for _ in range(n+1)]
 
     for i in range(n+1):
         mat[i][0] = i
@@ -18,19 +18,21 @@ def levenshtein(a,b):
     for i in range(1,n+1):
         for j in range(1,m+1):
             cout = 0 if a[i-1] == b[j-1] else 1
-            mat[i][j] = min(mat[i-1][j]+1 ,mat[i][j-1]+1,mat[i-1][j-1]+cout)
+            mat[i][j] = min(mat[i-1][j]+1, mat[i][j-1]+1, mat[i-1][j-1]+cout)
     return mat[n][m]
 
 #Parcourir le Json
-safeProcess=[  "systemd","systemd-journal",
+safeProcess = [  "systemd","systemd-journal",
     "cron","ibus-daemon","crond","sh","bash","dash","sudo","su","ssh","sshd",
     "ssh-agent","dbus-daemon","NetworkManager","rsyslogd","snapd",
     "snap","polkitd","cupsd","gdm3","gnome-shell","gnome-session-b",
     "gnome-session-c","firefox","netstat","ss","ps","top","ls",
     "ping","curl","wget","python3","vmtoolsd",
 ]
-safePro =set(safeProcess)
+safePro = set(safeProcess)
+
 def traverse(node):
+    #Parcours les objets json à la recherche de processus suspects
     if node["PID"] == 2:                 
         return None
     name = node["COMM"]
@@ -63,16 +65,19 @@ def traverse(node):
         return path
     return None #aucun noeud suspect
 
-#cette fonction appelle traverse sur les sommets de l'arbre pstree 
-# findings nous sert à garder que les informations du processus suspect
+
 def executeLevenstein():
+    #Lance les vérifications pour Levensthein
+    """Appelle traverse sur les sommets de l'arbre pstree 
+        findings nous sert à garder que les informations du processus suspect
+    """
     global findings
     findings=[]
     with open("ressources/out/linux.pstree.json") as file:
         data = json.load(file)
     result =[]
     for node in data :
-        res= traverse(node)
+        res = traverse(node)
         if res is not None:
             result.append(res)
     #Contient l'arbre entier
@@ -81,6 +86,3 @@ def executeLevenstein():
     #Contient les infos du suspect seulement
     with open("./out/pstree/findings.json","w") as f:
         json.dump(findings,f,indent=4)
-
-if __name__ == "__main__":
-    executeLevenstein()
