@@ -26,11 +26,13 @@
 \geometry{a4paper, portrait, margin=1in}
 \usepackage{hyperref}
 \hypersetup{
+	%colorlinks=hidelinks, %enleve la couleur des liens
 	colorlinks=true,
 	linkcolor=blue,
+	citecolor=teal,
 	filecolor=magenta,      
 	urlcolor=cyan,
-	pdftitle={Overleaf Example},
+	pdftitle={Rapport},
 	pdfpagemode=FullScreen,
 }
 \usepackage{lmodern}
@@ -137,6 +139,23 @@ Avant de commencer le développement l'outil, nous avons analysé manuellement u
   		\caption{Tâche planifiée installée avec \texttt{crontab} .}\label{fig:cron}
 	\end{figure}
 
+	\subsubsection{Recherche de la tâche planifiée}
+Dans l'optique de retrouver le fichier compromettant la RAM nous avons en premier lieu examiné les fichiers ouverts par \textbf{nettstat } grâce au plugin \texttt{linux.lsof} .\\
+\textbf{Constat: }La sortie standard et d'erreur de nettstat renvoie vers un fichier vide et supprimé \texttt{/tmp/\#2097227}.
+Nous avons alors decidé de suivre l'arborescence révélée par le plugin \texttt{linux.pstree} ,nettstat a été lancé par un crontab.
+Nous avons donc cherché les crontabs présents dans le \emph{page cache} correspondant à la zone ou linux conserve les fichiers recemment chargé en RAM/ \\
+	\begin{lstlisting}[language={}]
+vol -s symbols -f memory.vmem linux.pagecache.Files > files.txt
+grep -i "cron/crontabs" files.txt
+	\end{lstlisting}
+
+Cette recherche nous a ainsi permis de retrouver le crontab de l'utilisateur \texttt{root} à l'origine du nettstat ainsi que l'adresse de son inode avec lequel nous avons extrait le contenu du fichier .\\
+
+	\begin{lstlisting}[language={}]
+vol -s symbols -f memory.vmem -o dump_out linux.pagecache.InodePages
+    --inode 0x9ee0d0e11848 --dump
+	\end{lstlisting}
+
 
 	\subsection{Volatility et plugins utilisés}
 Volatility~3 est un framework open source d'analyse de mémoire vive en python. Pour interpréter un dump de RAM sous Linux, il nécessite la table des symboles du noyau correspondant : nous avons identifié la version du noyau avec le plugin \texttt{banners.Banners}, puis téléchargé le fichier de symboles associé. 
@@ -164,7 +183,7 @@ Les sorties des plugins sont exportées au format JSON grâce à l'option \textt
 	\end{figure}
 	
 	
-	\begin{table}[h]
+	\begin{table}[h!]
 		\centering
 		\small
 		\begin{tabularx}{\textwidth}{|l|X|l|}
@@ -192,7 +211,7 @@ Une analyse de mémoire ne permet pas, à elle seule, d'affirmer qu'une attaque 
 
 	\paragraph{Mise en place d'une porte dérobée avec persistance.} Le premier dump de RAM que nous avons étudié présente un ensemble d'indices compatibles avec ce type de comportement : une tâche cron exécutant à chaque heure pleine un programme au nom proche d'une commande système \texttt{netstat}, et une socket UDP liée à toutes les interfaces par le processus correspondant. Ces traces évoquent une persistance par tâche planifiée\textbf{ (technique T1053.003,\emph{Scheduled Task/Job : Cron})} et un détournement de nom d'outil légitime\textbf{(T1036, \emph{Masquerading})}.Le dump ne permet pas de connaître le rôle exact du programme : seule l'analyse de son binaire le permettrait.
 
-	\paragraph{Buffer overflow.} Le second dump RAM contient une région mémoire exécutable située dans la pile d'un processus, signalée par \texttt{malfind}. Cette configuration est inhabituelle, car la pile contient normalement des données et non du code. Ce plus elle est compatible avec l'exécution d'un code injecté après un dépassement de tampon.
+	\paragraph{Buffer overflow.} Le second dump RAM contient une région mémoire exécutable située dans la pile d'un processus, signalée par \texttt{malfind}. Cette configuration est inhabituelle, car la pile contient normalement des données et non du code. Ce plus elle est compatible avec l'exécution d'un code injecté après un dépassement de tampon. \cite{exploiting_buffer_overflow}
 
 	\section{Architecture de l'outil}\label{chap:architecture}
 	\subsection{Vue d'ensemble}
@@ -231,8 +250,7 @@ vol -s /content/symbols -f <dump file> -r json linux.psaux > ressources/out/linu
 
 Les fichiers obtenu à la sortie de notre outil, un par processus, indiquent notamment le PID du processus, le PID de son parent (PPID), son nom et ses arguments de lancement. \\ \\
 Chaque détecteur enregistre ses résultats dans son propre fichier JSON, et leur
-formatage diffère légèrement. Ce choix est volontaire et permet à l'analyste de pouvoir consulter plus en détail les résultats de chaque détecteur séparément. Les résultats des deux attaques différentes recherchées sont rangés dans des répertoires différents pour éviter de mélanger les fichiers de sortie (notamment ceux des deux psaux).
-
+formatage diffère légèrement. Ce choix est volontaire et permet à l'analyste de pouvoir consulter plus en détail les résultats de chaque détecteur séparément. Les résultats des deux attaques différentes recherchées sont rangés dans des répertoires différents pour éviter de mélanger les fichiers de sortie (notamment ceux des deux psaux). \\ \\
 Le seul élément commun à tous ces résultats est le PID. Le module de corrélation
 s'appuie donc sur lui pour regrouper les résultats dans une structure unique,
 où chaque PID est associé aux alertes de chaque détecteur :
@@ -241,8 +259,9 @@ où chaque PID est associé aux alertes de chaque détecteur :
 {
   1234: {
     "Levenshtein": [ ... ],
-    "CheckPath":   [ ... ],
-    "vPort":       [ ... ]
+    "CheckPath": [ ... ],
+    "vPort": [ ... ],
+    "BufferOverflow" : [ ... ]
   }
 }
 	\end{lstlisting}
@@ -261,7 +280,7 @@ noms, nous utilisons la distance de Levenshtein qui calcule le nombre minimal d'
 calculée  à l'aide d'une matrice de taille
 $(n+1)\times(m+1)$ où $n$ et $m$ sont les longueurs des deux noms.
 
-	\paragraph{Liste de références.} Chaque processus présent dans le fichier \textbf{ressources/out/linux.\\pstree.json} est comparé à une liste de processus considérés comme légitimes. Sous Linux, le nom d'un processus est limité à 15 caractères dans le champ COMM. Ainsi,certains processus comme gnome-session-binary apparaît sous forme tronquée, ie:  \texttt{gnome-session-b}.
+	\paragraph{Liste de références.} Chaque processus présent dans le fichier \textbf{ressources/out/linux.\\pstree.json} est comparé à une liste de processus considérés comme légitimes. Sous Linux, le nom d'un processus est limité à 15 caractères dans le champ \texttt{"COMM"}. Ainsi, certains processus comme gnome-session-binary apparaît sous forme tronquée, ie:  \texttt{gnome-session-b}.
 
 	\paragraph{Seuil de détection.} Un processus est signalé si une de ses distances calculées est inférieure ou égale à un seuil fixé. Le seuil dépend de la longueur du nom : il vaut 1 pour les noms de 4 caractères ou moins, et 2 au-delà. Les noms courts (\texttt{ls}, \texttt{ps}, \texttt{sh}, \texttt{ss}) sont en effet très proches les uns des autres, et un seuil de 2 produirait de nombreux faux positifs.
 
@@ -300,7 +319,7 @@ Ce détecteur cherche les ports et/ou sockets ouverts par un processus grâce au
 	\paragraph{Résultats.} Les interactions d'un processus avec les ports et/ou sockets de la machine sont enregistrés dans le répertoire \texttt{out/ports/}.
 
 	\subsection{Détection de buffer overflow}
-Ce détecteur cherche si une attaque par buffer overflow aurait été exécuté sur la machine. Plus précisément une attaque par buffer overflow utilisant le stack d'un processus pour faire passer d'autre instructions qui ne seraient pas autorisés comme par exemple injecter des instructions pour que le processus ouvre un terminal.
+Ce détecteur cherche si une attaque par buffer overflow aurait été exécuté sur la machine. Plus précisément une attaque par buffer overflow utilisant le stack d'un processus pour faire passer d'autre instructions qui ne seraient pas autorisés comme par exemple injecter des instructions pour que le processus ouvre un terminal. \cite{more_on_buffer_overflow}
 
 	\paragraph{Recherche d'utilisation du stack.} Dans un premier temps ce détecteur va utiliser le contenu de la sortie du plugin \texttt{linux.malware.malfind} en ce focalisant pour chaque objet sur la ligne \texttt{"path"} et vérifier si l'un de ces objets contient la valeur \texttt{[stack]}. Si un objet est trouvé contenant cette valeur, alors la suite des vérification est lancé.
 
@@ -316,7 +335,7 @@ attribuer un score à chaque événement et produire le rapport final.
 
 	\subsection{Regroupement des résultats par PID}
 Les résultats produits par les différents détecteurs sont récupérés à partir de leurs fichiers JSON respectifs. Ils sont ensuite regroupés par PID afin d'associer à chaque processus les différentes alertes le concernant, notamment celles liées aux noms de processus usurpés, aux chemins d'exécution suspects et aux dépassements de tampon(buffer overflow) ainsi que les informations concernant ses ports .
-La figure~\ref{lst:regroupement} illustre la structure obtenue.
+La figure~\ref{lst:regroupement} illustre la structure obtenue. \\ 
 
 	\begin{figure}[h]
 		\begin{lstlisting}[language={python}]
@@ -341,10 +360,9 @@ La figure~\ref{lst:regroupement} illustre la structure obtenue.
 Une même action peut être signalée sur plusieurs processus d'une même branche. Grâce au PPID, ces processus sont réunis en un seul événement. Le score est calculé à partir des alertes du processus parent uniquement, pour ne pas compter plusieurs fois la même action.
 
 	\subsection{Barème de pondération}
-Chaque indice apporte un nombre de points (tableau~\ref{tab:bareme}), et
-leur somme détermine le niveau de priorité (tableau~\ref{tab:niveaux}).
+Chaque indice apporte un nombre de points donné arbitrairement selon le tableau ci dessous (tableau~\ref{tab:bareme}). Un même processus peut se voir attribuer des points de plusieurs catégories. Ensuite la somme calculée détermine le niveau de priorité attribué au processus allant de \texttt{LOW} à \texttt{CRITICAL} (tableau~\ref{tab:niveaux}). Les processus qui ont obtenu la mention \texttt{CRITICAL} doivent être traités en priorité. Ceux qui ont eu la mention \texttt{LOW} ont de plus grande chance de ne pas être les traces d'une attaque et peuvent être de faux positifs. \\
 
-	\begin{table}[h]
+	\begin{table}[h!]
 		\centering
 		\small
 		\begin{tabularx}{\textwidth}{|X|l|}
@@ -387,11 +405,9 @@ Socket liée à toutes les interfaces & 15 \\
 		\end{tabularx}
 		\caption{Niveaux de priorité selon le score.}\label{tab:niveaux}
 	\end{table}
-
+	
 	\subsection{Rapport final}
-Le rapport final est la dernière étape de l'analyse. Chaque détecteur produit ses propres résultats, dans un format qui lui est spécifique : les consulter séparément obligerait l'analyste à regrouper lui-même les PID d'un fichier à l'autre. Pour répondre à ce problème le rapport présente une vue globale des processus à examiner.\\ Les événements sont classés par score décroissant, afin de faire apparaître en priorité ceux qui présentent le plus d'indices suspects.\\ \\
-
-Pour chaque événement, le rapport présente les informations suivantes :
+Le rapport final est la dernière étape de l'analyse. Chaque détecteur produit ses propres résultats, dans un format qui lui est spécifique : les consulter séparément obligerait l'analyste à regrouper lui-même les PID d'un fichier à l'autre. Pour répondre à ce problème le rapport présente une vue globale des processus à examiner.\\ \\ Les événements sont classés par score décroissant, afin de faire apparaître en priorité ceux qui présentent le plus d'indices suspects. Pour chaque événement, le rapport présente les informations suivantes :
 
 	\begin{itemize}
   		\item \textbf{\texttt{pids} :} liste des PID associés à l'événement 
@@ -406,13 +422,13 @@ Le rapport final est affiché sur le terminal et également stocké en format JS
 Il ne nous a pas été possible de trouver un dump RAM contenant une attaque par buffer overflow. Les seuls existants étant sous windows, comme nous avons décidé de nous concentrer sur le système linux il nous a donc fallu trouver une autre solution. La solution choisie a été de créer notre propre dump d'une RAM corrompue à partir d'une machine virtuelle.
 	
 	\subsection{Pré-requis}
-	\paragraph{Distribution.} La distribution choisie cette fois pour la machine est la distribution \texttt{Debian 13 Trixie}. Premièrement parce que des difficultés ont étés rencontrées avec les distributions de Ubuntu dont nous avions accès au table de symboles. De plus L'environnement choisi pour créer la machine virtuelle est l'hyperviseur \texttt{Virtualbox}. 
+	\paragraph{Distribution.} La distribution choisie cette fois pour la machine est la distribution \texttt{Debian 13 Trixie}. Premièrement parce que des difficultés ont étés rencontrées avec les distributions de Ubuntu dont nous avions accès aux tables de symboles. De plus les tables de symboles des dernières distribution d'Ubuntu n'était pas encore disponibles car trop récentes. C'est aussi pour des questions de simplicité puisque nous savons déjà mettre en place une machine virtuelle sous débian, le choix nous a paru évident. De plus L'environnement choisi pour créer la machine virtuelle est l'hyperviseur \texttt{Virtualbox}, encore une fois par simplicité. \cite{VM}
 	
-	\paragraph{Récupération de la table des symboles.} Pour pouvoir utiliser Volatility3 sur le dump RAM de la machine virtuelle nous avons besoin du fichier des symboles du noyau linux de la distribution. Nous avons utilisé l'outil dwarf2json pour récupérer la table des symboles. L'outil nécessite l'installation du compilateur GO sur la machine. \\ \\ D'abord, installer le package de debug correspondant à la distribution avec la commande \texttt{sudo apt install linux-image-\$(uname -r)-dbg}, où \texttt{\$(uname -r)} permet de récupérer grâce au terminal la version du noyau. \\ Ensuite appeler dwarf2json et rediriger sa sortie vers un fichier au format \texttt{.json.xz} avec la commande \texttt{./dwarf2json linux --elf /usr/lib/debug/boot/vmlinux-\$(uname -r) | xz -c > debian13-\$(uname -r).json.xz} . Volatility3 accepte le fichier de symboles tel quel sans besoin de décompresser. \\ Enfin placer le fichier dans le répertoire \texttt{volatility3/symbols/linux} qui se trouve dans le répertoire dédié aux librairies python sur la machine qui procèdera à l'examen du dump RAM.
+	\paragraph{Récupération de la table des symboles.} Pour pouvoir utiliser Volatility3 sur le dump RAM de la machine virtuelle nous avons besoin du fichier des symboles du noyau linux de la distribution. Nous avons utilisé l'outil dwarf2json pour récupérer la table des symboles. L'outil nécessite l'installation du compilateur GO sur la machine. \\ \\ D'abord, installer le package de debug correspondant à la distribution avec la commande \texttt{sudo apt install linux-image-\$(uname -r)-dbg}, où \texttt{\$(uname -r)} permet de récupérer grâce au terminal la version du noyau. \\ Ensuite appeler dwarf2json et rediriger sa sortie vers un fichier au format \texttt{.json.xz} avec la commande \texttt{./dwarf2json linux --elf /usr/lib/debug/boot/vmlinux-\$(uname -r) | xz -c > debian13-\$(uname -r).json.xz} . Volatility3 accepte le fichier de symboles tel quel sans besoin de décompresser. \\ Enfin placer le fichier dans le répertoire \texttt{volatility3/symbols/linux} qui se trouve dans le répertoire dédié aux librairies python sur la machine qui procèdera à l'examen du dump RAM. \cite{dwarf2json}
 	
-	\paragraph{LiME.} Sous une distribution linux, pour récupérer un dump de RAM, il faut passer par LiME. La commande \texttt{sudo /sbin/insmod ./lime-\$(uname -r).ko path=tcp:4444 \\format=lime} permet de récupérer le dump RAM de la machine infectée et de l'envoyer grâce à tcp à la machine qui fera l'évaluation. \\ Du côté de la machine qui va récupérer le dump RAM, la commande \texttt{ncat ip\_machine\_infectée 4444 > dump\_ram.lime} sera exécutée. A noter que dans notre cas il faut que la machine virtuelle soit capable de communiquer avec la machine hôte ce qui nécessite de passer la configuration réseau de la machine virtuelle en \texttt{Bridged} ou \texttt{Host-only}.
+	\paragraph{LiME.} Sous une distribution linux, pour récupérer un dump de RAM, il faut passer par LiME. La commande \texttt{sudo /sbin/insmod ./lime-\$(uname -r).ko path=tcp:4444 \\format=lime} permet de récupérer le dump RAM de la machine infectée et de l'envoyer grâce à tcp à la machine qui fera l'évaluation. \\ Du côté de la machine qui va récupérer le dump RAM, la commande \texttt{ncat ip\_machine\_infectée 4444 > dump\_ram.lime} sera exécutée. A noter que dans notre cas il faut que la machine virtuelle soit capable de communiquer avec la machine hôte ce qui nécessite de passer la configuration réseau de la machine virtuelle en \texttt{Bridged} ou \texttt{Host-only}. \cite{LiME}
 	
-	\paragraph{Programme vulnérable.} Un simple programme en langage C nous servira de point d'entrée. Voici le code du programme en question à la figure~\ref{lst:prgC}. C'est un simple programme qui quand le nombre d'argument de lancement est supérieur à 1 copie l'entièreté de l'argument suivant le nom de l'exécutable dans le buffer \texttt{buf[32]} sans effectuer de vérification. La fonction \texttt{pause()} permet que l'overflow soit visible pendant la capture du dump RAM par l'outil LiME. 
+	\paragraph{Programme vulnérable.} Un simple programme en langage C nous servira de point d'entrée. Voici le code du programme en question à la figure~\ref{lst:prgC}. C'est un simple programme qui quand le nombre d'argument de lancement est supérieur à 1 copie l'entièreté de l'argument suivant le nom de l'exécutable dans le buffer \texttt{buf[32]} sans effectuer de vérification. La fonction \texttt{pause()} permet que l'overflow soit visible pendant la capture du dump RAM par l'outil LiME.
 
 	\begin{figure}[h]	
 		\begin{lstlisting}[language={c}]
@@ -437,6 +453,7 @@ int main(int argc, char **argv){
 		\caption{Code programme vulnérable}\label{lst:prgC}
 	\end{figure}
 	
+	\newpage
 	\subsection{Création du dump RAM}
 	\paragraph{Mise en place et exécution.} Une machine virtuelle rudimentaire a été mise en place contenant la même distribution que la table de symboles récupérée précédemment avec dwarf2json. Cette machine contient :
 	\begin{itemize}
@@ -447,17 +464,17 @@ int main(int argc, char **argv){
 		\item Un utilisateur dans la liste des sudoers
 	\end{itemize}
 	
-Il n'est pas nécessaire d'installer le compilateur \texttt{gcc} puisqu'il est nativement disponible sur la distribution \texttt{Debian 12 Trixie}. \\ \\ Les étapes suivantes ont été réalisées dans cet ordre :
+Il n'est pas nécessaire d'installer le compilateur \texttt{gcc} puisqu'il est nativement disponible sur la distribution \texttt{Debian 13 Trixie}. \\ \\ Pour générer le dump RAM nous avons suivi les étapes suivantes dans cet ordre :
 	\begin{enumerate}
 		\item Configuration réseau de la VM en \texttt{Bridged} ou \texttt{Host-only}
 		\item Récupérer l'ip de la VM avec \texttt{ip \-4 addr}
-		\item Compiler le programme vulnérable avec \texttt{gcc -fno-stack-protector -z execstack program\_vuln.c -o program\_vuln}
+		\item Compiler le programme vulnérable avec \texttt{gcc -fno-stack-protector -z execstack program\_vuln.c -o program\_vuln} 
 		\item Lancer le programme vulnérable avec pour second argument \texttt{\$(python3 -c \\'print("A"*100)')} en arrière plan (\texttt{\&})
 		\item Lancer sur la VM la commande : \texttt{sudo /sbin/insmod ./lime-\$(uname -r).ko path=tcp:4444 format=lime}
 		\item Lancer sur la machine hôte la commande : \texttt{ncat ip\_machine\_infectée 4444 > dump\_ram.lime}
 	\end{enumerate}
 	
-A l'issue de ses étapes nous avons récupérer un fichier \texttt{dump\_ram.lime} qui contient le dump RAM de notre VM. Nous avions précédemment récupéré le fichier de symboles du noyau, nous pouvons maintenant utiliser Volatility3 sur notre dump RAM nouvellement créer. A noter que nous avons choisi de ne pas exploiter l'overflow que nous avons créé. \\ \\ Les options : \texttt{-fno-stack-protector -z execstack} de \texttt{gcc} permettent de compiler le programme sans les protections sur le stack et ont été utilisé dans un but de test.
+A l'issue de ces étapes nous avons récupérer un fichier \texttt{dump\_ram.lime} qui contient le dump RAM de notre machine virtuelle. Nous avions précédemment récupéré le fichier de symboles du noyau, nous pouvons maintenant utiliser Volatility3 sur notre dump RAM nouvellement créer. A noter que nous avons choisi de ne pas exploiter l'overflow que nous avons créé. \\ \\ Les options : \texttt{-fno-stack-protector -z execstack} de \texttt{gcc} permettent de compiler le programme sans les protections sur le stack et ont été utilisé dans un but de test. \cite{gcc}
 	
 	\section{Tests et résultats}\label{chap:tests}
 
@@ -474,14 +491,13 @@ La figure~\ref{fig:terminal} présente le résultat affiché dans le terminal.
 
 	\paragraph{Premier dump.} L'outil retrouve  le processus \texttt{nettstat} et son port UDP, identifiés lors de l'analyse manuelle (section~\ref{chap:contexte}).Il le classe en tête du rapport, et l'arbre conservé dans \texttt{suspicious\_proc.json} permet de remonter jusqu'à \texttt{cron},à l'origine de son lancement. L'outil met également en évidence \texttt{youtube\_downloader.elf},exécuté avec \texttt{sudo} par un chemin relatif, et oriente l'analyste vers l'historique Bash pour compléter l'examen.
 
-	\paragraph{Second dump.} L'outil isole le processus de PID 2810, qui cumule une région exécutable dans sa pile et un argument anormalement long. Ces deux indices concordants sont caractéristiques d'une exploitation par buffer overflow et désignent clairement ce processus comme la cible à analyser.
+	\paragraph{Second dump.} L'outil isole le processus de PID 2810, qui cumule une région exécutable dans sa pile et un argument anormalement long. Ces deux indices concordants sont caractéristiques d'une exploitation par buffer overflow et désignent clairement ce processus comme la cible à analyser. De plus l'outil met a disposition tout les appels passés par le processus au noyau dans le cas où celui ci aurait exécuté un autre processus grâce à l'exploitation de l'overflow.
 
-	\paragraph{Bilan.} Sur les deux dumps, l'outil fait ressortir les processus  dans un rapport court et hiérarchisé, ce qui répond à l'objectif de notre  projet : faciliter le tri pour l'analyste.
+	\paragraph{Bilan.} Sur les deux dumps, l'outil fait ressortir les processus dans un rapport court et hiérarchisé. De même il récupère seulement les objets \texttt{JSON} qui sont reliés à ces processus, ce qui répond à l'objectif de notre  projet : faciliter le tri pour l'analyste.
 
 	\section{Limites et perspectives}\label{chap:limites}
 	\subsection{Pistes d'amélioration}
-	Nous avons conscience que l'outil peut être amélioré sur plusieurs points.Les chemins d'analyse sont pour cette version écrits en dur dans le code , les regrouper dans un fichier de configuration dédié rendrait l'outil plus flexible et ne contraint pas l'analyste à suivre notre convention de nommage ou les chemin prévus pour nos fichiers d'entrée JSON.
-Par ailleurs, sur des dumps beaucoup plus concluant , le rapport pourrait être enrichi en ajoutant un indice de classification issue de la matrice MITRE ATT\&CK , référentiel de base en Cybersécurité.
+	Nous avons conscience que l'outil peut être amélioré sur plusieurs points.Les chemins d'analyse sont pour cette version écrits en dur dans le code , les regrouper dans un fichier de configuration dédié rendrait l'outil plus flexible et ne contraint pas l'analyste à suivre notre convention de nommage ou les chemin prévus pour nos fichiers d'entrée \texttt{JSON}. \\ Par ailleurs, sur des dumps beaucoup plus concluant, le rapport pourrait être enrichi en ajoutant un indice de classification issue de la matrice MITRE ATT\&CK , référentiel de base en Cybersécurité.
 
 	\section{Bilan}\label{chap:bilan}
 	\subsection{Difficultés rencontrées}
@@ -511,11 +527,11 @@ Nous nous sommes concentrées sur deux attaques précises. D'abord les attaques 
   		\bibitem{dwarf2json}
   Volatilityfoundation, \emph{dwarf2json}, Github, 2024.
   		\href{https://github.com/volatilityfoundation/dwarf2json}{\\dwarf2json readme}.
-  		\bibitem{LiMe}
+  		\bibitem{LiME}
   Jtsylve, \emph{LiME - Linux Memory Extractor}, Github, 2026.
   		\href{https://github.com/jtsylve/LiME}{\\LiMe readme}.
   
-		\bibitem{vm}
+		\bibitem{gcc}
   GCC, \emph{GCC’s command-line options}, GCC.GNU.
   		\href{https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html#index-fno-stack-protector}{\\Option gcc : fno-stack-protector}.
   		
@@ -527,7 +543,7 @@ Nous nous sommes concentrées sur deux attaques précises. D'abord les attaques 
 		
 		%\begin{figure}[h!]
 		%	\centering
-    		%	\includegraphics[width=0.9\linewidth]{img/malfind.png}
+    		%	\includegraphics[width=0.9\linewidth]{malfind.png}
   		%	\caption{linux.malware.malfind.Malfind détails}
   		%	\label{fig:malfind}
 		%\end{figure}
